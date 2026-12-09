@@ -1,0 +1,91 @@
+# Environment & Secrets (KTK §7.1 - NEVER commit credentials)
+.env
+.env.*
+!.env.example
+
+# Python (/api & /scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend (/frontend)
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Vercel
+.vercel/
+
+# Raw GIS Downloads (too large for Git; keep processed outputs in data/)
+data-riset/
+*.osm.pbf
+*.pbf
+*.osm.bz2
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+
+# Environment & Secrets (KTK §7.1 - NEVER commit credentials)
+.env
+.env.*
+!.env.example
+
+# Python (/api & /scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend (/frontend)
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Vercel
+.vercel/
+
+# Raw GIS Downloads (too large for Git; keep processed outputs in data/)
+data-riset/
+*.osm.pbf
+*.pbf
+*.osm.bz2
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+
+# BMAD
+_bmad/
+_bmad-output/
+
+# Agents
+CLAUDE.md
+.claude/
+.agents/
+skills-lock.json
