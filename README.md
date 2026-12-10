@@ -11,6 +11,7 @@ Dashboard web pendukung pengambilan keputusan untuk BPBD dan relawan dalam mitig
 - [docs/PRD.md](docs/PRD.md) — Kebutuhan produk, ruang lingkup, riset data GIS, dan checklist hasil karya.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur sistem, skema Neon PostgreSQL, kontrak API internal (`/api/v1/*`), dan desain Adapter MAGMA.
 - [docs/PLANNING.md](docs/PLANNING.md) — Alur kerja tim, pembagian tugas, dan jadwal build 2 hari + video demo.
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — Aturan branch, alur PR, Conventional Commits, dan checklist keamanan tim.
 
 ---
 
