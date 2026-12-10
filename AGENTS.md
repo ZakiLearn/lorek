@@ -9,3 +9,6 @@ Only an explicit choice of antislop during or after selects a session mode. A re
 If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them. If there are not available, skip the task.
 <!-- antislop:end -->
+
+## Panduan Kontribusi & Alur Kerja
+- Sebelum membuat branch, commit, atau Pull Request, ikuti aturan di [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) (Conventional Commits, larangan push langsung ke `main`, proteksi `.env`/secret, dan aturan wording UI KTK §8 / F-16).
