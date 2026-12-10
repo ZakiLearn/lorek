@@ -120,6 +120,37 @@ class EvacuationPointNearby(EvacuationPointOut):
     distance_km: float
 
 
+EvacuationJenis = Literal["gedung_pengungsian", "titik_kumpul", "lainnya"]
+
+
+class EvacuationPointCreate(BaseModel):
+    nama: str = Field(..., min_length=1, max_length=200)
+    jenis: EvacuationJenis
+    lintang: float = Field(..., ge=-90.0, le=90.0)
+    bujur: float = Field(..., ge=-180.0, le=180.0)
+    lokasi_perkiraan: bool = False
+    desa_kode: str | None = Field(default=None, max_length=64)
+    alamat: str | None = Field(default=None, max_length=500)
+    kapasitas: int | None = Field(default=None, ge=0)
+    sumber: str = Field(..., min_length=1, max_length=300)
+    sumber_url: str | None = Field(default=None, max_length=500)
+    lisensi: str = Field(default="Input admin", min_length=1, max_length=120)
+
+
+class EvacuationPointUpdate(BaseModel):
+    nama: str | None = Field(default=None, min_length=1, max_length=200)
+    jenis: EvacuationJenis | None = None
+    lintang: float | None = Field(default=None, ge=-90.0, le=90.0)
+    bujur: float | None = Field(default=None, ge=-180.0, le=180.0)
+    lokasi_perkiraan: bool | None = None
+    desa_kode: str | None = Field(default=None, max_length=64)
+    alamat: str | None = Field(default=None, max_length=500)
+    kapasitas: int | None = Field(default=None, ge=0)
+    sumber: str | None = Field(default=None, min_length=1, max_length=300)
+    sumber_url: str | None = Field(default=None, max_length=500)
+    lisensi: str | None = Field(default=None, min_length=1, max_length=120)
+
+
 class NearbyQuery(BaseModel):
     lat: float
     lon: float
