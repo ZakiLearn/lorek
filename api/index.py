@@ -1,8 +1,9 @@
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from api.core.auth import auth_backend, fastapi_users, rate_limit_login
 from api.core.config import settings
-from api.routers import analysis, evacuation, events, health
+from api.routers import admin_evacuation, analysis, evacuation, events, health
 
 app = FastAPI(
     title="LOREK API",
@@ -31,3 +32,10 @@ app.include_router(health.router)
 app.include_router(events.router)
 app.include_router(evacuation.router)
 app.include_router(analysis.router)
+app.include_router(
+    fastapi_users.get_auth_router(auth_backend),
+    prefix="/api/v1/auth/jwt",
+    tags=["auth"],
+    dependencies=[Depends(rate_limit_login)],
+)
+app.include_router(admin_evacuation.router)

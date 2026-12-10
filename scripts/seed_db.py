@@ -80,6 +80,8 @@ def _seed_evacuation_csv(db: Session, csv_path: Path) -> int:
     rows = []
     with csv_path.open("r", encoding="utf-8") as f:
         for rec in csv.DictReader(f):
+            if (rec.get("status") or "").strip().lower() == "tidak ketemu":
+                continue
             nama = (rec.get("nama") or "").strip()[:200]
             if not nama or not rec.get("lintang") or not rec.get("bujur"):
                 continue
