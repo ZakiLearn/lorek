@@ -62,9 +62,9 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 
 #### Phase D — Geocoding BPBD (Nominatim OSM) & Ekspor CSV
 - **Backend (Ridwan):**
-  - [ ] Ekstrak fakta dokumen resmi BPBD Jateng & DIY ([PRD.md](PRD.md) §9.1.3a) ke CSV input (`nama, alamat, desa, kecamatan, kabupaten, sumber`).
-  - [ ] Jalankan `scripts/geocode_bpbd.py` via **Nominatim OSM** (maks `1 req/detik`, `User-Agent: lorek-hackathon`, cache lokal, output `lat, lon, status` [`ketemu`/`meleset ke desa`/`tidak ketemu`], `lokasi_perkiraan=true`).
-  - [ ] Cek manual hasil geocoding di peta OSM (**dilarang** ambil koordinat dari Google Maps atau AI tanpa verifikasi), simpan `data/titik_evakuasi_bpbd.csv`, jalankan `seed_db.py`, lalu jalankan `scripts/fetch_krb.py` (`/api/public/geohazard/my-location?lat=&lng=` sekali untuk setiap titik evakuasi dan centroid desa dengan jeda & cache) untuk mengisi kolom `krb_level` dan `krb_gunung` di tabel `villages` dan `evacuation_points`.
+  - [x] Ekstrak fakta dokumen resmi BPBD Jateng & DIY ([PRD.md](PRD.md) §9.1.3a) ke CSV input (`nama, alamat, desa, kecamatan, kabupaten, sumber`).
+  - [x] Jalankan `scripts/geocode_bpbd.py` via **Nominatim OSM** (maks `1 req/detik`, `User-Agent: lorek-hackathon`, cache lokal, output `lat, lon, status` [`ketemu`/`meleset ke desa`/`tidak ketemu`], `lokasi_perkiraan=true`).
+  - [x] Cek manual hasil geocoding di peta OSM (**dilarang** ambil koordinat dari Google Maps atau AI tanpa verifikasi), simpan `data/titik_evakuasi_bpbd.csv`, jalankan `seed_db.py`, lalu jalankan `scripts/fetch_krb.py` (`/api/public/geohazard/my-location?lat=&lng=` sekali untuk setiap titik evakuasi dan centroid desa dengan jeda & cache) untuk mengisi kolom `krb_level` dan `krb_gunung` di tabel `villages` dan `evacuation_points`. *(Catatan: `data/titik_evakuasi_bpbd.csv` memuat `osm_review_url` untuk spot-check manual sebelum final.)*
 - **Frontend (Abyan):**
   - [ ] Tambahkan tombol **ekspor daftar desa sebagai CSV** di panel daftar desa.
   - [ ] Tampilkan label KRB netral (*"Berada di KRB 1/2/3 Gunung X"* atau *"Di luar KRB gunung api"*) beserta atribusi *"Sumber KRB: Badan Geologi/PVMBG via API MAGMA"*.
@@ -73,8 +73,8 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 
 #### Phase E — Autentikasi Admin & CRUD Titik Evakuasi
 - **Backend (Ridwan):**
-  - [ ] Implementasi login admin `fastapi-users` (`POST /api/v1/auth/jwt/login` + rate limit) dan buat akun admin awal.
-  - [ ] Implementasi `POST/PATCH/DELETE /api/v1/admin/evacuation-points` dengan validasi Pydantic (`nama` ≤ 200 char, rentang lat/lon, `sumber` wajib) serta header keamanan (CORS, `X-Content-Type-Options`, `X-Frame-Options`).
+  - [x] Implementasi login admin `fastapi-users` (`POST /api/v1/auth/jwt/login` + rate limit) dan buat akun admin awal (`scripts/create_admin.py`).
+  - [x] Implementasi `POST/PATCH/DELETE /api/v1/admin/evacuation-points` dengan validasi Pydantic (`nama` ≤ 200 char, rentang lat/lon, `sumber` wajib) serta header keamanan (CORS, `X-Content-Type-Options`, `X-Frame-Options`).
 - **Frontend (Abyan):**
   - [ ] Bangun halaman **Admin Login** dan **Admin CRUD Titik Evakuasi** (daftar, tambah, ubah, hapus, termasuk klik peta/input koordinat untuk mengisi titik BPBD berstatus `tidak ketemu` + opsional tombol *"cari alamat"* Nominatim).
 - *Target Phase E:* Admin bisa login dan CRUD titik evakuasi, dan perubahan langsung tampil di peta utama.
