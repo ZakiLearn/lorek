@@ -2,17 +2,19 @@
 
 **Kompetisi:** MAGMA API Hackathon 2026 (PVMBG)
 **Tim:** 2 orang, Ridwan Yoga Suryantara dan Abyan
-**Versi dokumen:** 0.3 (10 Desember 2026), menerapkan keputusan tim: Neon sebagai database PostgreSQL (hanya DB), geocoding titik evakuasi BPBD via Nominatim OSM (`scripts/`), serta nama LOREK, wilayah Jateng + DIY, peta kejadian se-Indonesia, pilihan radius, dan stack Vercel + Neon PostgreSQL
+**Versi dokumen:** 0.4 (10 Desember 2026)
 **Nama aplikasi:** LOREK (Lokasi & Rekomendasi Evakuasi Kebencanaan)
 **Nama repo:** `lorek` (monorepo: `/frontend` dan `/api`)
 
-> **Rujukan aturan.** "P&K §x" = Peraturan dan Ketentuan MAGMA API Hackathon 2026, "KTK §x" = lampiran Ketentuan Teknis dan Keamanan di dokumen yang sama. Dokumentasi endpoint API MAGMA **belum tersedia** karena baru diberikan bersama App ID dan Secret Key (KTK §12.2, P&K §5.1). Karena itu PRD ini tidak menyebut path endpoint atau nama field API. Kebutuhan data ditulis secara abstrak dan dipetakan kemudian lewat adapter (lihat §10 dan §17).
+> **Changelog v0.4 (10 Des 2026):** Pembaruan berdasarkan dokumentasi resmi API MAGMA ([docs/api-magma.md](api-magma.md), sumber: [Postman Documenter](https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW)): base URL `https://vsi.esdm.go.id/data`, login query-string + token berlaku hingga `expired_at` (login ulang maks 1x/jam), rate limit `60/menit` & `5.000/hari`, hapus fallback daftar gunung manual, hapus asumsi lingkaran radius resmi dari API (ganti teks rekomendasi verbatim + catatan sektoral Merapi), tambah fitur level KRB (`my-location` via `scripts/` ke kolom `krb_level` & `krb_gunung`), tambah cakupan gerakan tanah & VONA serta flag `berpotensi_tsunami`, dan tambah pertanyaan terbuka §19.
+>
+> **Rujukan aturan & teknis.** "P&K §x" = Peraturan dan Ketentuan MAGMA API Hackathon 2026, "KTK §x" = lampiran Ketentuan Teknis dan Keamanan di [docs/rules-hackathon.md](rules-hackathon.md). Spesifikasi teknis endpoint & skema respons API MAGMA merujuk ke [docs/api-magma.md](api-magma.md).
 
 ---
 
 ## 1. Ringkasan
 
-**LOREK** (Lokasi & Rekomendasi Evakuasi Kebencanaan) adalah dashboard web untuk BPBD dan relawan. Saat terjadi gempa bumi atau ada perubahan status gunung api, dashboard menampilkan kejadian tersebut di peta interaktif open source. Dashboard juga menampilkan daftar desa di sekitar kejadian atau di dalam radius rekomendasi resmi PVMBG, serta titik evakuasi terdekat seperti gedung pengungsian dan titik kumpul. Semua informasi ditampilkan apa adanya dari MAGMA, lengkap dengan sumber, waktu pembaruan, dan keterangan bahwa aplikasi ini bukan kanal peringatan resmi.
+**LOREK** (Lokasi & Rekomendasi Evakuasi Kebencanaan) adalah dashboard web untuk BPBD dan relawan. Saat terjadi gempa bumi, gerakan tanah, atau ada perubahan status/aktivitas gunung api, dashboard menampilkan kejadian tersebut di peta interaktif open source beserta teks rekomendasi resmi PVMBG. Dashboard juga menampilkan daftar desa di sekitar kejadian (berdasarkan radius bantu pilihan pengguna), level Kawasan Rawan Bencana (KRB) gunung api per desa dan titik evakuasi, serta titik evakuasi terdekat seperti gedung pengungsian dan titik kumpul. Semua informasi ditampilkan apa adanya dari MAGMA, lengkap dengan sumber, waktu pembaruan, dan keterangan bahwa aplikasi ini bukan kanal peringatan resmi.
 
 Produk ini termasuk ruang lingkup "sistem pendukung pengambilan keputusan dalam mitigasi bencana" dan "sistem informasi untuk pemerintah daerah, komunitas, relawan" (P&K §2.3).
 
@@ -25,16 +27,16 @@ Produk ini termasuk ruang lingkup "sistem pendukung pengambilan keputusan dalam 
 ## 3. Tujuan dan Non-Tujuan
 
 **Tujuan (MVP)**
-1. Menampilkan kejadian gempa bumi dan status gunung api dari API MAGMA di satu peta interaktif.
-2. Menyusun daftar desa di sekitar kejadian, yaitu dalam radius yang dipilih pengguna atau dalam radius rekomendasi resmi PVMBG kalau tersedia.
+1. Menampilkan kejadian gempa bumi (termasuk flag `berpotensi_tsunami`), gerakan tanah, dan status/laporan gunung api (status, VAR, VEN, VONA) dari API MAGMA di satu dashboard & peta interaktif.
+2. Menyusun daftar desa di sekitar kejadian dalam radius bantu pilihan pengguna (`5`, `10`, `15`, `20` km) beserta level KRB gunung api per desa & titik evakuasi, serta menampilkan teks rekomendasi resmi PVMBG apa adanya.
 3. Menampilkan titik evakuasi terdekat untuk kejadian atau desa yang dipilih.
 4. Memenuhi semua ketentuan keamanan, atribusi, dan lisensi lomba.
 
 **Non-Tujuan (tidak dikerjakan untuk lomba ini)**
 - Memprakirakan, mengubah, atau menafsirkan ulang status atau tingkat aktivitas gunung api (KTK §8.3, P&K §10.6).
-- Menetapkan tingkat bahaya sendiri untuk desa, misalnya "desa berbahaya" atau "desa terdampak". Daftar desa hanya disebut "desa di sekitar kejadian" atau "desa dalam radius rekomendasi resmi PVMBG".
+- Menetapkan tingkat bahaya sendiri untuk desa, misalnya "desa berbahaya", "desa terdampak", "aman", atau "tidak aman". Daftar desa hanya disebut "desa di sekitar kejadian" dan status KRB memakai label netral "Berada di KRB 1/2/3 Gunung X" atau "Di luar KRB gunung api".
 - Menjadi kanal peringatan resmi atau mengirim peringatan atas nama PVMBG (KTK §8.1).
-- **Memberi perintah evakuasi.** LOREK hanya menampilkan informasi pendukung seperti "titik evakuasi terdekat" dan "desa dalam radius rekomendasi resmi PVMBG"; keputusan evakuasi tetap di pihak berwenang.
+- **Memberi perintah evakuasi.** LOREK hanya menampilkan informasi pendukung seperti "titik evakuasi terdekat", "desa di sekitar kejadian", dan teks rekomendasi resmi PVMBG apa adanya; keputusan evakuasi tetap di pihak berwenang.
 
 ## 4. Pengguna dan Persona
 
@@ -48,7 +50,7 @@ Produk ini termasuk ruang lingkup "sistem pendukung pengambilan keputusan dalam 
 
 | Area | MVP (10–13 Des) | Lanjutan (setelah lomba) |
 |---|---|---|
-| Data MAGMA | Gempa bumi; status/tingkat aktivitas gunung api | Gerakan tanah, tsunami |
+| Data MAGMA | Gempa bumi (`/api/v2/earthquake-tsunami`, dengan flag `berpotensi_tsunami`); gunung api (status `volcano/list` + `status-date`, VAR, VEN, VONA); gerakan tanah (`/api/v2/ground-movement`, null-coord di daftar); level KRB statis (`/api/public/geohazard/my-location` via `scripts/`) | Overlay WMS KRB jika nama layer resmi sudah tersedia; CAP parser lanjutan |
 | Wilayah desa & titik evakuasi | **Jawa Tengah + DIY** (sisi Merapi: Sleman dan sekitarnya). Desa DIY juga dari OSM `admin_level=7` | Jawa dan seluruh Indonesia |
 | Peta kejadian | Kejadian MAGMA **se-Indonesia**. Analisis desa dan titik evakuasi hanya untuk Jateng + DIY; untuk kejadian di luar wilayah itu, kejadian tetap ditampilkan dengan catatan "Data desa belum tersedia untuk wilayah ini" | – |
 | Notifikasi | Tidak ada | Notifikasi perubahan status/kejadian baru (harus open source, KTK §10.5) |
@@ -69,31 +71,32 @@ Produk ini termasuk ruang lingkup "sistem pendukung pengambilan keputusan dalam 
 
 | ID | Kebutuhan | Rujukan |
 |---|---|---|
-| F-01 | Backend mengambil data gempa bumi dan status gunung api dari API MAGMA melalui adapter server-side, lalu menyajikannya ke frontend lewat API internal tim | P&K §2.2; KTK §2.6 |
-| F-02 | Peta interaktif (Leaflet langsung, tanpa react-leaflet, + tile OpenStreetMap) menampilkan lokasi kejadian gempa dan gunung api **se-Indonesia**, serta batas desa dan titik evakuasi **Jateng + DIY**, dengan layer yang bisa dinyalakan/dimatikan | KTK §10.1, §10.5 |
+| F-01 | Backend mengambil data gempa bumi (`earthquake-tsunami`), gerakan tanah (`ground-movement`), dan gunung api (`volcano/list`, `status-date`, `var`, `ven`, `vona`) dari `https://vsi.esdm.go.id/data` melalui adapter server-side, lalu menyajikannya ke frontend lewat API internal tim | P&K §2.2; KTK §2.6 |
+| F-02 | Peta interaktif (Leaflet langsung, tanpa react-leaflet, + tile OpenStreetMap) menampilkan lokasi kejadian gempa, gunung api (status, VAR, VEN, VONA), dan gerakan tanah berkoordinat **se-Indonesia**, serta batas/centroid desa dan titik evakuasi **Jateng + DIY**, dengan layer yang bisa dinyalakan/dimatikan | KTK §10.1, §10.5 |
 | F-02a | Kejadian di luar Jateng + DIY tetap ditampilkan di peta dan daftar, dengan catatan "Data desa belum tersedia untuk wilayah ini"; panel desa dan titik evakuasi disembunyikan atau dikosongkan untuk kejadian tersebut | – |
-| F-03 | Daftar kejadian: jenis, lokasi, waktu, dan atribut lain yang tersedia dari MAGMA (misalnya magnitudo dan kedalaman untuk gempa), ditampilkan apa adanya | KTK §8.2 |
-| F-04 | Status/tingkat aktivitas gunung api ditampilkan persis dengan istilah resmi MAGMA, tanpa label tambahan | KTK §8.2, §8.3 |
-| F-05 | Saat satu kejadian di Jateng + DIY dipilih, sistem menghitung desa di sekitar kejadian. Pengguna **memilih radius** dari beberapa pilihan: 5, 10, 15, 20 km, ditambah radius rekomendasi resmi PVMBG jika tersedia di API MAGMA. Pilihan pengguna ditandai "radius analisis pengguna, bukan rekomendasi resmi"; pilihan resmi ditandai "radius rekomendasi resmi PVMBG". Tidak ada radius hasil prediksi | KTK §8.3 |
-| F-06 | Panel daftar "desa di sekitar kejadian" / "desa dalam radius rekomendasi resmi PVMBG": nama desa, kecamatan, kabupaten/kota, provinsi (Jateng/DIY), jarak ke kejadian. Tidak ada kolom tingkat bahaya/dampak | KTK §8.3 |
-| F-07 | Titik evakuasi terdekat: diurutkan berdasarkan jarak dari kejadian atau dari desa yang dipilih, lengkap dengan jenis (gedung pengungsian/titik kumpul/lainnya) dan sumber datanya | – |
+| F-03 | Daftar kejadian: jenis, lokasi, waktu, dan atribut resmi MAGMA (magnitudo, kedalaman, flag `berpotensi_tsunami` untuk gempa — tanpa endpoint tsunami terpisah; gerakan tanah dengan koordinat `null` ditampilkan di daftar saja tanpa pin peta), ditampilkan apa adanya | KTK §8.2 |
+| F-04 | Status/tingkat aktivitas gunung api mengambil koordinat & `ga_status` dari `GET /api/v2/volcano/list` dan label resmi dari `GET /api/v2/volcano/list/status-date`, ditampilkan persis tanpa label tambahan. Teks rekomendasi resmi (`laporan_terakhir.rekomendasi` dari VAR atau `rekomendasi` dari VEN) ditampilkan apa adanya lengkap dengan tanggal laporan, disertai catatan bahwa rekomendasi Merapi bersifat sektoral per alur sungai (bukan satu lingkaran) | KTK §8.2, §8.3 |
+| F-05 | Saat satu kejadian berkoordinat di Jateng + DIY dipilih, sistem menghitung desa di sekitar kejadian menggunakan **radius bantu** pilihan pengguna: `5`, `10`, `15`, `20` km. Pilihan ini diberi keterangan *"Radius analisis pengguna, bukan radius rekomendasi resmi PVMBG"*. Tidak ada lingkaran radius resmi otomatis karena API MAGMA tidak menyediakan field angka radius resmi | KTK §8.3 |
+| F-06 | Panel daftar "desa di sekitar kejadian": nama desa, kecamatan, kabupaten/kota, provinsi (Jateng/DIY), jarak ke kejadian, status KRB netral (kolom `krb_level` & `krb_gunung`), dan ekspor CSV. Tidak ada kolom tingkat bahaya buatan | KTK §8.3 |
+| F-07 | Titik evakuasi terdekat: diurutkan berdasarkan jarak dari kejadian atau dari desa yang dipilih, lengkap dengan jenis (`gedung_pengungsian`/`titik_kumpul`/`lainnya`), status KRB netral (`krb_level` & `krb_gunung`), dan sumber datanya | – |
 | F-08 | Setiap tampilan informasi kebencanaan memuat: "MAGMA Indonesia, PVMBG", waktu diterbitkan/terakhir diperbarui, dan keterangan "Aplikasi ini bukan kanal peringatan resmi PVMBG" | KTK §8.1 |
 | F-09 | Indikator kesegaran data: waktu data diambil/diperbarui; jika cache kedaluwarsa, tampilkan label "Data tersimpan per [waktu], bukan data terkini" | KTK §8.4 |
-| F-10 | Data MAGMA diambil **saat ada permintaan** (tidak ada cron). Hasil disimpan di **cache PostgreSQL** dengan TTL sekitar 1–2 menit, disesuaikan dengan batas permintaan setelah briefing. Token MAGMA disimpan di basis data dan dipakai ulang sekitar 1 jam (login maksimal 1 kali per jam). Waktu pembaruan selalu ditampilkan; tidak ada polling < 3 detik | KTK §3.1, §3.2, §3.4, §8.4 |
+| F-10 | Data MAGMA `/api/v2` diambil **saat ada permintaan** (tidak ada cron). Hasil disimpan di **cache PostgreSQL** dengan TTL 1–2 menit (rate limit API: 60 req/menit & 5.000 req/hari per `app_id`). Token MAGMA disimpan di PostgreSQL dan dipakai ulang hingga `expired_at` (atau respons `401`); login ulang paling cepat 1 kali per jam. Waktu pembaruan selalu ditampilkan; tidak ada polling `< 3` detik | KTK §3.1, §3.2, §3.4, §8.4 |
 | F-11 | Login admin email + kata sandi dengan fastapi-users (open source) | KTK §7.1; KTK §10.5 |
 | F-12 | Admin CRUD titik evakuasi (nama, jenis, koordinat, alamat/desa, kapasitas opsional, sumber) dengan validasi masukan | KTK §7.1 |
 | F-13 | Tidak ada fitur unggah berkas di MVP. Jika ditambahkan: hanya dengan autentikasi serta batas jenis dan ukuran berkas | KTK §7.1 |
 | F-14 | Atribusi data peta "© OpenStreetMap contributors" tampil di peta | KTK §10.2 |
 | F-15 | Tidak memakai logo PVMBG/Badan Geologi/Kementerian ESDM | KTK §8.5 |
-| F-16 | **Aturan bahasa tampilan:** UI memakai istilah "titik evakuasi terdekat" dan "desa dalam radius rekomendasi resmi PVMBG"; tidak pernah menampilkan perintah evakuasi (mis. "Segera evakuasi!") dan tidak menampilkan diri sebagai kanal/produk resmi PVMBG atau BPBD. Disclaimer "Aplikasi ini bukan kanal peringatan resmi PVMBG" tetap ada di setiap tampilan informasi kebencanaan | KTK §8.1, §8.3, §8.5 |
+| F-16 | **Aturan bahasa tampilan:** UI memakai istilah "titik evakuasi terdekat", "desa di sekitar kejadian", dan untuk KRB hanya memakai label netral *"Berada di KRB 1/2/3 Gunung X"* atau *"Di luar KRB gunung api"* (dilarang memakai label *"aman"* atau *"tidak aman"*). Tidak pernah menampilkan perintah evakuasi dan tidak menampilkan diri sebagai kanal resmi PVMBG/BPBD. Disclaimer tetap ada di setiap tampilan | KTK §8.1, §8.3, §8.5 |
+| F-17 | **Level KRB statis:** Skrip sekali jalan di `scripts/` mengambil data KRB gunung api (`volcano.indga` 1–3, `volcano.namobj`) dari `GET /api/public/geohazard/my-location?lat=&lng=` untuk setiap titik evakuasi dan centroid desa (dengan jeda antar-request & cache lokal), lalu menyimpannya ke kolom `krb_level` & `krb_gunung` pada tabel `villages` dan `evacuation_points`. Endpoint publik ini **tidak** dipanggil setiap halaman dibuka. Tampilkan atribusi *"Sumber KRB: Badan Geologi/PVMBG via API MAGMA"* | KTK §3, §8.1, §8.3 |
 
 ## 8. Kebutuhan Non-Fungsional
 
 ### 8.1 Keamanan
 Keamanan bernilai 7 dari 20 pada aspek Fungsionalitas dan kualitas implementasi teknis (KTK §7.5).
 
-- App ID, Secret Key, dan token akses hanya disimpan di environment variable server. Dilarang ada di kode sumber, riwayat git, atau kode sisi klien. Sediakan `.env.example` tanpa nilai rahasia (KTK §2.5, §7.1).
-- Login API MAGMA maksimal 1 kali per jam, jadi backend menyimpan token MAGMA di tabel basis data (PostgreSQL) dan memakainya ulang selama sekitar 1 jam sebelum login lagi. Penyimpanan di basis data diperlukan karena function serverless di Vercel bersifat stateless dan tidak bisa diandalkan menyimpan memori antar-permintaan (KTK §2.2, §2.3, §3.2).
+- `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, dan token akses hanya disimpan di environment variable server. Dilarang ada di kode sumber, riwayat git, atau kode sisi klien. Sediakan `.env.example` berisi placeholder saja tanpa nilai rahasia (KTK §2.5, §7.1).
+- Login ke `POST https://vsi.esdm.go.id/data/api/login/stakeholder` mengirim `app_id` dan `secret_key` di query string hanya dari backend; **URL login lengkap tidak boleh dicatat di log server/aplikasi**. Token berlaku hingga `expired_at` (masa langganan) dan disimpan di PostgreSQL untuk dipakai ulang sampai `expired_at` atau respons `401`; login ulang paling cepat 1 kali per jam sesuai batas API (KTK §2.2, §2.3, §3.2).
 - Tidak membagikan kredensial ke luar tim; repo publik tidak boleh memuat kredensial (P&K §4.4, P&K §10.3).
 - Hanya memakai endpoint yang tercantum di dokumentasi resmi. Tidak melakukan scanning, fuzzing, brute force, atau uji penetrasi terhadap API MAGMA/sistem PVMBG (KTK §5).
 - Kalau tidak sengaja menemukan kerentanan pada API MAGMA/sistem PVMBG: laporkan tertutup ke panitia ≤ 24 jam (KTK §6).
@@ -113,7 +116,7 @@ Keamanan bernilai 7 dari 20 pada aspek Fungsionalitas dan kualitas implementasi 
 
 ### 8.3 Performa dan Batas Penggunaan
 - Cache wajib ada; polling dilarang dengan interval < 3 detik (KTK §3.4). Usulan: frontend mengambil dari backend internal setiap ≥ 60 detik, backend mengambil dari MAGMA hanya saat cache kedaluwarsa.
-- Batas per menit dan per hari mengikuti dokumentasi API (KTK §3.1); nilainya belum diketahui.
+- Batas `/api/v2` sesuai dokumentasi resmi: **60 permintaan/menit** dan **5.000 permintaan/hari** per `app_id` (reset 00:00 UTC / 07:00 WIB). Endpoint publik `my-location` dibatasi 60 permintaan/detik per IP dan hanya dipanggil oleh skrip preprocessing di `scripts/`, bukan saat halaman dibuka.
 - Hanya 1 pasang kredensial per tim (KTK §3.5).
 - Data desa dan titik evakuasi Jateng + DIY disiapkan sekali sebagai seed PostgreSQL (dan file GeoJSON di repo), sehingga tidak ada query berat ke layanan luar saat aplikasi berjalan.
 - Cache MAGMA di PostgreSQL dibagi oleh semua instance function Vercel, sehingga jumlah panggilan ke MAGMA tetap terkendali walau ada beberapa instance.
@@ -127,8 +130,8 @@ Keamanan bernilai 7 dari 20 pada aspek Fungsionalitas dan kualitas implementasi 
 
 | Data | Sumber | Lisensi | Catatan |
 |---|---|---|---|
-| Gempa bumi, status gunung api, (radius rekomendasi jika ada) | API MAGMA (PVMBG) | Ketentuan panitia; tidak memberi hak kepemilikan ke peserta (P&K §9.9) | Hanya lewat server tim |
-| Batas desa/kelurahan Jateng + DIY | OpenStreetMap (admin_level 7, relation batas administratif) via Overpass API atau ekstrak Geofabrik | ODbL 1.0 | Atribusi "© OpenStreetMap contributors"; hasil turunan basis data mengikuti share-alike ODbL |
+| Gempa bumi, gerakan tanah, gunung api (status, VAR, VEN, VONA), & level KRB (`my-location`) | API MAGMA (PVMBG) (`https://vsi.esdm.go.id/data`) | Ketentuan panitia; tidak memberi hak kepemilikan ke peserta (P&K §9.9) | Hanya lewat server tim (`/api/v2`) & skrip `scripts/` (`my-location` statis) |
+| Batas desa/kelurahan Jateng + DIY | OpenStreetMap (admin_level 7, relation batas administratif) via Overpass API atau ekstrak Geofabrik | ODbL 1.0 | Atribusi "© OpenStreetMap contributors"; hasil turunan basis data mengikuti share-alike ODbL. Diperlukan karena API MAGMA hanya menyediakan wilayah hingga tingkat kecamatan (`districts`) |
 | Titik kumpul/evakuasi | OpenStreetMap (`emergency=assembly_point`) + TEA Kab. Magelang 2012 & 2017 (Portal Data Jateng) + dokumen resmi BPBD/peraturan daerah Jateng dan DIY (lihat §9.1.3a, koordinat via Nominatim OSM) + input admin | ODbL 1.0; CC BY; peraturan = UU 28/2014 Pasal 42 | OSM hanya 27 titik kumpul di Jateng; geocoding via Nominatim (`nominatim.openstreetmap.org`, ODbL) dengan verifikasi manual; detail di §9.1.3 |
 | Batas administrasi resmi | Geoportal BIG (tanahair.indonesia.go.id) atau SIG BPS | BIG: izin unduh/distribusi/turunan dengan atribusi, dilarang jual kembali (surat BIG 2023, lihat §9.1.2); SIG BPS belum dicek | Alternatif; OSM tetap utama |
 | Tile peta dasar | OpenStreetMap tile server | ODbL + kebijakan penggunaan tile OSM | Jika trafik tinggi, pertimbangkan penyedia tile open source lain; bukan layanan peta proprietary tanpa alternatif/izin (KTK §10.5) |
@@ -141,8 +144,10 @@ Bagian ini merinci tiga jenis data peta yang dipakai LOREK: lokasi kejadian dan 
 
 #### 9.1.1 Lokasi kejadian dan gunung api
 
-- **Sumber utama:** API MAGMA. Kebutuhannya: lokasi (lintang, bujur) dan waktu untuk kejadian gempa bumi, serta lokasi dan status resmi untuk gunung api. Ini **asumsi yang dicek di briefing 10 Des** (§17 butir 1 dan 9).
-- **Fallback jika API tidak memberi koordinat gunung api:** daftar manual sekitar 5–7 gunung api Jawa Tengah (Merapi, Slamet, Dieng, Sindoro, Sumbing, Merbabu, Lawu) berisi nama dan koordinat puncak. Koordinat diambil dari satu sumber yang dicantumkan, misalnya OpenStreetMap (`natural=volcano`) atau data publik MAGMA, dan disimpan sebagai `data/gunung_api_jateng.csv`. Status gunung api **tidak** diambil dari daftar manual ini, melainkan tetap dari MAGMA, supaya tidak ada status buatan sendiri (KTK §8.2, §8.3).
+- **Sumber utama:** API MAGMA (`https://vsi.esdm.go.id/data`):
+  - **Gunung api:** `GET /api/v2/volcano/list` memberikan koordinat (`ga_lat_gapi`, `ga_lon_gapi`) dan level (`ga_status` 1–4); `GET /api/v2/volcano/list/status-date` memberikan label level resmi; `var`, `ven`, dan `vona` memberikan detail laporan serta teks rekomendasi resmi (`laporan_terakhir.rekomendasi` / `rekomendasi`). Karena koordinat resmi sudah tersedia di API, **fallback daftar manual gunung api tidak diperlukan dan dihapus**.
+  - **Gempa bumi:** `GET /api/v2/earthquake-tsunami` memberikan koordinat episentrum, magnitudo, kedalaman, dan flag `berpotensi_tsunami` (tanpa endpoint tsunami terpisah).
+  - **Gerakan tanah:** `GET /api/v2/ground-movement` memberikan tanggapan kejadian; item dengan koordinat `null` ditampilkan di daftar saja, tidak di peta.
 
 #### 9.1.2 Desa Jawa Tengah + DIY
 
@@ -219,6 +224,7 @@ Layer ArcGIS Online Merapi (91 titik, sisi DIY) tetap **dikecualikan** karena li
 - Jika memakai data Magelang: "Sumber titik evakuasi: Pemerintah Kabupaten Magelang (CC BY)".
 - Jika memakai dokumen BPBD/peraturan daerah: sumber per titik, mis. "Sumber: Pergub DIY No. 62 Tahun 2020, Tabel 5.6" (§9.1.3a).
 - Geocoding titik evakuasi BPBD: `"Geocoding © OpenStreetMap contributors (ODbL), via Nominatim"`.
+- Data level KRB per titik: `"Sumber KRB: Badan Geologi/PVMBG via API MAGMA"`.
 - Informasi kebencanaan MAGMA tetap memakai "MAGMA Indonesia, PVMBG", waktu pembaruan, dan disclaimer bukan kanal resmi (KTK §8.1).
 - Dokumentasi dan daftar komponen mencantumkan setiap dataset: nama, versi/tanggal ambil, sumber, lisensi (P&K §6.5, KTK §10.7).
 
@@ -232,6 +238,8 @@ Portal Data Jateng: TEA Magelang 2012 & 2017 (XLSX)            → data/titik_ev
 Dokumen resmi BPBD/Perbup/Pergub (§9.1.3a, fakta saja)          → skrip geocoding Nominatim (1 req/s, cache lokal, cek manual di OSM) → data/titik_evakuasi_bpbd.csv (lat, lon, status, lokasi_perkiraan=true, sumber, sumber_url)
                                    ↓ skrip seed
                           PostgreSQL (Neon, hanya database): villages, evacuation_points
+                                   ↓ skrip scripts/fetch_krb.py (sekali jalan, my-location + jeda + cache)
+                          PostgreSQL (Neon): update krb_level, krb_gunung di villages & evacuation_points
 ```
 
 - Tools preprocessing yang bersifat open source (pyosmium; GDAL/ogr2ogr bila perlu) dicatat di daftar komponen. Preprocessing dijalankan sekali di laptop/lokal, **tidak** di dalam function Vercel.
@@ -254,9 +262,9 @@ flowchart LR
         end
     end
     subgraph PG["PostgreSQL (Neon — hanya database)"]
-        DB[("villages (Jateng + DIY),\nevacuation_points, users")]
+        DB[("villages, evacuation_points,\nusers")]
         CACHE[("magma_cache + TTL")]
-        TOKEN[("magma_token\n(dipakai ulang ±1 jam)")]
+        TOKEN[("magma_token\n(berlaku hingga expired_at)")]
     end
     MAGMA["API MAGMA (PVMBG)"]
     TILE["Tile OpenStreetMap"]
@@ -285,11 +293,11 @@ lorek/
 
 **Prinsip:**
 - Browser tidak pernah memanggil API MAGMA langsung dan tidak pernah menyimpan Secret Key/token (KTK §2.6).
-- **Adapter MAGMA**: satu modul yang mengubah respons API MAGMA menjadi model internal tim (`EarthquakeEvent`, `VolcanoStatus`). Kalau format endpoint berubah atau baru diketahui setelah briefing, cukup ubah adapter, tanpa menyentuh logika spasial dan frontend. Selama dokumentasi belum ada, adapter memakai data contoh (fixture) buatan tim dengan struktur model internal, **bukan** tiruan endpoint resmi.
-- Layanan spasial: perhitungan jarak memakai rumus haversine/geodesik; desa dianggap "di sekitar kejadian" jika titik representatifnya (centroid) atau poligonnya beririsan dengan lingkaran radius.
+- **Adapter MAGMA**: satu modul yang mengubah respons API MAGMA (`https://vsi.esdm.go.id/data`) menjadi model internal tim (`EarthquakeEvent`, `VolcanoStatus`, `GroundMovementEvent`, `VonaNotice`).
+- Layanan spasial: perhitungan jarak memakai rumus haversine di Python (`math`) dari koordinat kejadian ke centroid desa.
 - **Deploy:** frontend dan backend sama-sama di Vercel dari satu repo GitHub `lorek`. HTTPS disediakan Vercel (KTK §7.1).
-- **Tanpa cron:** data MAGMA diambil saat ada permintaan. Jika cache PostgreSQL masih berlaku (TTL sekitar 1–2 menit, disetel sesuai batas permintaan setelah briefing), backend memakai cache; jika sudah lewat, backend memanggil MAGMA lalu menyimpan hasil beserta waktu pengambilan. Waktu pembaruan selalu ditampilkan (KTK §8.4).
-- **Token MAGMA** disimpan di tabel PostgreSQL dan dipakai ulang sekitar 1 jam (login maksimal 1 kali per jam, KTK §3.2). Nilai token tidak pernah dikirim ke frontend.
+- **Tanpa cron:** data MAGMA `/api/v2` diambil saat ada permintaan. Jika cache PostgreSQL masih berlaku (TTL 1–2 menit, aman di bawah batas 60 req/menit & 5.000 req/hari), backend memakai cache; jika sudah lewat, backend memanggil MAGMA lalu menyimpan hasil beserta waktu pengambilan. Waktu pembaruan selalu ditampilkan (KTK §8.4).
+- **Token MAGMA** disimpan di tabel PostgreSQL dan dipakai ulang hingga `expired_at` atau respons `401` (login ulang paling cepat 1 kali per jam, KTK §3.2). Nilai token tidak pernah dikirim ke frontend dan URL login (yang membawa `app_id` & `secret_key` di query string) tidak pernah dicatat di log.
 - **Function serverless bersifat stateless:** tidak menyimpan cache atau token di memori antar-permintaan; semua status disimpan di PostgreSQL.
 - **Cadangan:** Google Cloud Run (Ridwan punya kredit GCP) hanya dipakai jika nanti perlu proses yang berjalan lama; **bukan** bagian MVP.
 - **Database:** PostgreSQL di **Neon** hanya dipakai sebagai database. Login admin tetap menggunakan `fastapi-users` di backend (tidak memakai fitur auth atau storage Neon).
@@ -300,11 +308,24 @@ lorek/
 ```text
 EarthquakeEvent
   id, terjadi_pada (waktu + zona), lintang, bujur, magnitudo?, kedalaman_km?,
-  wilayah_teks?, sumber = "MAGMA Indonesia, PVMBG", diterbitkan_pada?
+  intensitas?, berpotensi_tsunami (bool), wilayah_teks?,
+  sumber = "MAGMA Indonesia, PVMBG", diterbitkan_pada?
 
 VolcanoStatus
-  id, nama_gunung, lintang, bujur, status_resmi (teks persis dari MAGMA),
-  rekomendasi_resmi?, radius_rekomendasi_km?, diperbarui_pada, sumber
+  id, code, nama_gunung, lintang, bujur, ga_status (1..4),
+  status_resmi (label resmi dari status-date),
+  rekomendasi_resmi? (teks verbatim VAR/VEN), tanggal_laporan?,
+  catatan_sektoral? (mis. Merapi sektoral per alur sungai),
+  diperbarui_pada, sumber
+
+GroundMovementEvent
+  id, judul, terjadi_pada, lintang?, bujur? (null → daftar saja),
+  provinsi?, kabupaten_kota?, kecamatan?, kelurahan?,
+  deskripsi?, rekomendasi?, sumber
+
+VonaNotice
+  uuid, noticenumber, volcano_code, volcano_name, lintang, bujur,
+  cu_code, issued_utc, description?, sumber
 ```
 Tanda `?` = opsional, tergantung ketersediaan di API.
 
@@ -325,6 +346,8 @@ Tanda `?` = opsional, tergantung ketersediaan di API.
 | sumber | text | wajib, sumber per titik; mis. "OpenStreetMap", "Pemkab Magelang – Portal Data Jateng (TEA 2017)", "Pergub DIY No. 62 Tahun 2020, Tabel 5.6" |
 | sumber_url | text | opsional, tautan sumber |
 | lisensi | text | mis. "ODbL 1.0", "CC BY 4.0", "Input admin" |
+| krb_level | integer | opsional, level KRB `1..3` (`volcano.indga` dari `scripts/fetch_krb.py`) |
+| krb_gunung | text | opsional, nama gunung api (`volcano.namobj`), NULL jika di luar KRB |
 | created_at, updated_at | datetime | |
 
 **Tabel `villages`** (seed dari GeoJSON OSM, Jawa Tengah + DIY)
@@ -336,6 +359,8 @@ Tanda `?` = opsional, tergantung ketersediaan di API.
 | kecamatan, kabupaten | text | |
 | provinsi | text | `Jawa Tengah` atau `DIY` |
 | centroid_lat, centroid_lon | float | untuk perhitungan cepat |
+| krb_level | integer | opsional, level KRB `1..3` (`volcano.indga` dari `scripts/fetch_krb.py`) |
+| krb_gunung | text | opsional, nama gunung api (`volcano.namobj`), NULL jika di luar KRB |
 | geometry | GeoJSON/TEXT | poligon batas desa |
 
 **Tabel `users`** (admin)
@@ -348,13 +373,13 @@ Tanda `?` = opsional, tergantung ketersediaan di API.
 
 | Kolom | Keterangan |
 |---|---|
-| kunci, payload (model internal), diambil_pada, kedaluwarsa_pada | TTL sekitar 1–2 menit, disetel sesuai batas permintaan setelah briefing. Dipakai untuk label kesegaran data (KTK §8.4) |
+| kunci, payload (model internal), diambil_pada, kedaluwarsa_pada | TTL 1–2 menit, sesuai batas 60 req/menit & 5.000 req/hari. Dipakai untuk label kesegaran data (KTK §8.4) |
 
 **Tabel `magma_token`** (PostgreSQL)
 
 | Kolom | Keterangan |
 |---|---|
-| token (terenkripsi/disimpan hanya di sisi server), diperoleh_pada, kedaluwarsa_pada | Dipakai ulang sekitar 1 jam; login ke MAGMA maksimal 1 kali per jam (KTK §3.2). Tidak pernah dikirim ke frontend |
+| token (hanya di server), diperoleh_pada, expired_at | Berlaku hingga `expired_at` (masa langganan) atau hingga respons `401`; login ulang paling cepat 1 kali per jam (KTK §3.2). Tidak pernah dikirim ke frontend |
 
 ## 12. Stack dan Komponen (draf daftar komponen)
 
@@ -435,12 +460,12 @@ Juri juga dapat mempertimbangkan keamanan, keakuratan informasi, kemudahan pengg
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| Dokumentasi API baru ada 10 Des; data yang dibutuhkan tidak tersedia (mis. radius rekomendasi) | Pilihan radius resmi tidak muncul | Tetap ada pilihan radius pengguna 5/10/15/20 km dengan label jelas; adapter memisahkan pemetaan data |
+| API MAGMA tidak menyediakan field angka radius resmi (dan Merapi bersifat sektoral) | Lingkaran radius resmi tidak dapat digambar otomatis | Hapus asumsi lingkaran radius resmi; gunakan radius bantu 5/10/15/20 km berlabel bukan rekomendasi resmi + tampilkan teks rekomendasi resmi apa adanya beserta tanggal laporan dan catatan sektoral Merapi |
 | Kejadian signifikan di Jateng + DIY jarang terjadi saat demo | Demo analisis desa kurang "hidup" | Peta menampilkan kejadian MAGMA se-Indonesia; untuk demo, pilih kejadian di Jateng + DIY dari data terbaru atau siapkan skenario dari kejadian terbaru yang ada |
-| Batas permintaan API ketat / login 1x per jam | Data gagal dimuat | Cache PostgreSQL dengan TTL 1–2 menit (disetel setelah briefing), token di DB dipakai ulang ±1 jam, tanpa cron dan tanpa polling cepat (KTK §3) |
+| Batas permintaan API (60/menit, 5.000/hari) & login 1x/jam | Data gagal dimuat (`429`) | Cache PostgreSQL dengan TTL 1–2 menit, token di DB dipakai hingga `expired_at` atau `401` (login ulang maks 1x/jam), tanpa cron dan tanpa polling cepat (KTK §3) |
 | Data titik evakuasi terbuka sedikit: OSM hanya 27 titik kumpul di Jateng dan 21 di DIY (20 di antaranya di satu kawasan di Kota Yogyakarta); InaRISK tidak punya layer titik evakuasi gunung api Jateng dan lisensinya tidak jelas | Daftar titik evakuasi sedikit, terutama di sekitar gunung api | Gabungkan OSM (ODbL) + TEA Kab. Magelang 2012/2017 (27 lokasi, CC BY, berkoordinat) + fakta dari dokumen resmi BPBD/Perbup/Pergub untuk Merapi (Jateng dan Sleman), Slamet, Dieng (§9.1.3a) + input admin, semua dengan sumber per titik. Merbabu, Sindoro/Sumbing, Lawu: belum ada dokumen resmi yang ditemukan |
 | Server Overpass publik tidak stabil | Preprocessing desa/titik kumpul tertunda | Pakai ekstrak Geofabrik Jawa (sudah diunduh: `data-riset/java-latest.osm.pbf`) |
-| API MAGMA tidak memberi koordinat gunung api | Marker gunung api tidak bisa ditempatkan | Daftar manual 5–7 gunung api Jateng dengan koordinat; status tetap dari MAGMA (§9.1.1) |
+| Endpoint `my-location` dipanggil berlebihan saat user membuka peta | Latensi lambat atau terkena rate limit | Ambil sekali lewat skrip `scripts/fetch_krb.py` (jeda antar-request & cache lokal) lalu simpan ke kolom `krb_level` & `krb_gunung` di `villages` dan `evacuation_points` |
 | Kredensial bocor ke repo (terutama saat vibe-coding) | Kredensial dicabut; kebocoran kedua = pelanggaran (KTK §2.8, §2.9) | `.env` di `.gitignore`, `.env.example`, pemindai secret sebelum commit |
 | Bentrok dengan Archil Holiday Hackathon (deadline 15 Des 14.59 WIB) | Waktu kurang | Kunci MVP 13 Des; fitur opsional dibuang lebih dulu |
 | Istilah/label yang dianggap menafsirkan ulang | Pengurangan nilai / tidak memenuhi syarat (KTK §8.6) | Review istilah di hari ke-3; hanya istilah resmi MAGMA |
@@ -451,26 +476,16 @@ Juri juga dapat mempertimbangkan keamanan, keakuratan informasi, kemudahan pengg
 | **Function serverless stateless** (memori tidak dijamin bertahan antar-permintaan) | Cache/token hilang → login/permintaan MAGMA berulang, melanggar batas 1 login per jam | Cache dan token MAGMA disimpan di PostgreSQL, bukan di memori function |
 | Platform hosting (Vercel, Neon) dianggap layanan runtime proprietary | Pertanyaan dari juri terkait KTK §10 | Kode portabel (PostgreSQL biasa, FastAPI standar, frontend statis), bisa di-deploy di host lain; tanyakan ke panitia di briefing (§19) |
 
-## 17. Asumsi & Dicek Setelah Briefing (10 Desember)
+## 17. Hasil Verifikasi Dokumentasi API (10 Desember)
 
-Asumsi yang perlu diverifikasi ke dokumentasi API:
-1. API menyediakan data **gempa bumi** (lokasi, waktu, magnitudo, kedalaman) dan **status/tingkat aktivitas gunung api** (nama, lokasi, status, waktu pembaruan).
-2. Ada **waktu terbit/pembaruan** pada setiap data, untuk atribusi dan label kesegaran (KTK §8.1, §8.4).
-3. **Radius rekomendasi resmi PVMBG** untuk gunung api tersedia atau tidak di API.
-4. Ada **rekomendasi resmi** berbentuk teks untuk gunung api atau tidak.
-5. Nilai **batas permintaan per menit dan per hari** (KTK §3.1).
-6. Cara **autentikasi token** (format permintaan login dan masa berlaku token) (KTK §2.2, §2.3).
-7. Apakah ada data historis/kejadian lama yang bisa dipakai untuk demo.
-8. Zona waktu pada timestamp API.
-9. API menyediakan **koordinat lokasi** untuk gunung api (dan episentrum gempa). Jika tidak, pakai daftar manual sekitar 5–7 gunung api Jateng dengan koordinat (§9.1.1); status tetap dari MAGMA.
+Berdasarkan [docs/api-magma.md](api-magma.md), hal-hal berikut sudah terkonfirmasi:
+1. **Gempa bumi, gunung api, gerakan tanah, & VONA:** Tersedia beserta koordinatnya (`volcano/list`, `earthquake-tsunami`, `ground-movement` — sebagian null, `vona`); tsunami hanya berupa flag `berpotensi_tsunami`.
+2. **Koordinat gunung api:** Tersedia langsung di `GET /api/v2/volcano/list`, sehingga fallback daftar manual dihapus.
+3. **Radius rekomendasi resmi PVMBG:** Tidak ada field angka radius; tersedia teks rekomendasi resmi di VAR/VEN (untuk Merapi bersifat sektoral per alur sungai).
+4. **Auth & rate limit:** Login `POST /api/login/stakeholder` (query string), token berlaku hingga `expired_at` (login ulang maks 1x/jam), batas `/api/v2` = 60/menit & 5.000/hari.
+5. **KRB & wilayah administratif:** Level KRB (`indga` 1–3) tersedia per titik lewat `/api/public/geohazard/my-location`; wilayah API hanya sampai kecamatan (`districts`), sehingga desa & titik evakuasi tetap dari sumber luar API.
 
-Keputusan tim (tidak perlu ditanyakan lagi): nama LOREK dan repo `lorek`; wilayah desa & titik evakuasi Jateng + DIY; peta kejadian se-Indonesia; pilihan radius 5/10/15/20 km + radius resmi jika ada; stack React (Vite) + Leaflet langsung + FastAPI di Vercel + PostgreSQL di Neon (hanya DB, login tetap `fastapi-users`); geocoding titik BPBD sekali jalan lewat Nominatim OSM (`scripts/`) dengan cek manual; tanpa cron.
-
-Asumsi teknis yang masih terbuka:
-10. Nilai TTL cache MAGMA (usulan 1–2 menit) dan masa pakai token (±1 jam) disetel setelah mengetahui batas permintaan dan masa berlaku token dari dokumentasi.
-11. Apakah platform hosting (Vercel, Neon) perlu alternatif open source atau izin tertulis menurut aturan layanan runtime proprietary (KTK §10).
-
-Jika asumsi 1 tidak terpenuhi sebagian, MVP disesuaikan ke data yang tersedia tanpa mengubah alur dashboard.
+Keputusan tim (tidak perlu ditanyakan lagi): nama LOREK dan repo `lorek`; wilayah desa & titik evakuasi Jateng + DIY; peta kejadian se-Indonesia; pilihan radius bantu 5/10/15/20 km (bukan radius resmi); stack React (Vite) + Leaflet langsung + FastAPI di Vercel + PostgreSQL di Neon (hanya DB, login tetap `fastapi-users`); geocoding titik BPBD sekali jalan lewat Nominatim OSM (`scripts/`) dengan cek manual; level KRB via `my-location` sekali jalan ke kolom `krb_level` & `krb_gunung`; tanpa cron.
 
 ## 18. Lisensi dan Hak Kekayaan Intelektual
 
@@ -483,5 +498,8 @@ Jika asumsi 1 tidak terpenuhi sebagian, MVP disesuaikan ke data yang tersedia ta
 1. **Ekspor daftar desa (CSV)**: masuk MVP atau opsional?
 2. **Lisensi dataset BIG/BPS**: BIG memberi izin dengan atribusi (surat 2023), tetapi bukan lisensi open source bernama; SIG BPS belum dicek. Pakai OSM kecuali tim butuh batas resmi.
 3. **Format pengumpulan** (tautan repo, unggah berkas, durasi video): menunggu info panitia.
-4. **Briefing, platform hosting:** Apakah memakai Vercel (frontend + function serverless) dan Neon (PostgreSQL, hanya DB) sebagai platform hosting sesuai aturan layanan runtime proprietary (KTK §10)? Kode LOREK portabel dan bisa di-deploy di host lain.
-5. **Briefing, dokumen resmi BPBD:** Apakah tim boleh memakai dokumen resmi BPBD/peraturan daerah (rencana kontinjensi, Perbup/Pergub) sebagai sumber data titik evakuasi dengan mencantumkan atribusi per titik (§9.1.3a)?
+4. **Platform hosting:** Apakah memakai Vercel (frontend + function serverless) dan Neon (PostgreSQL, hanya DB) sebagai platform hosting sesuai aturan layanan runtime proprietary (KTK §10)? Kode LOREK portabel dan bisa di-deploy di host lain.
+5. **Dokumen resmi BPBD:** Apakah tim boleh memakai dokumen resmi BPBD/peraturan daerah (rencana kontinjensi, Perbup/Pergub) sebagai sumber data titik evakuasi dengan mencantumkan atribusi per titik (§9.1.3a)?
+6. **Nama layer WMS KRB:** Apa nama lengkap layer WMS KRB yang diberikan lewat kanal resmi panitia untuk endpoint `/api/public/geohazard/map-layer/wms`?
+7. **Arti `area.polygon` dan `area.circle` di CAP:** Apa makna dan satuan nilai pada `area.polygon` (CAP VEN) serta `area.circle` (CAP VONA)?
+8. **Perbedaan `X-RateLimit-Limit`:** Mengapa contoh header di `geohazard-dashboard/statistics` menunjukkan `X-RateLimit-Limit: 90` sedangkan dokumentasi teks menyebut batas `60` permintaan/menit?
