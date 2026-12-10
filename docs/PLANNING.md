@@ -26,9 +26,9 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 - **Bersama:**
   - [x] *Technical briefing* MAGMA API selesai (10 Des 2026); spesifikasi endpoint resmi dirangkum di [docs/api-magma.md](api-magma.md).
 - **Backend (Ridwan):**
-  - [ ] Buat kerangka `/api` (FastAPI), `vercel.json` (dengan `excludeFiles` untuk `data/**`, `scripts/**`, `docs/**`), dan pastikan [.env.example](../.env.example) lengkap.
-  - [ ] Setup database **Neon PostgreSQL** (hanya DB) dan buat 5 tabel: `villages` (termasuk `krb_level`, `krb_gunung`), `evacuation_points` (termasuk `krb_level`, `krb_gunung`), `users`, `magma_cache`, `magma_token`.
-  - [ ] Implementasi `GET /api/v1/health`.
+  - [x] Buat kerangka `/api` (FastAPI), `vercel.json` (dengan `excludeFiles` untuk `data/**`, `scripts/**`, `docs/**`), dan pastikan [.env.example](../.env.example) lengkap.
+  - [x] Setup database **Neon PostgreSQL** (hanya DB) dan buat 5 tabel: `villages` (termasuk `krb_level`, `krb_gunung`), `evacuation_points` (termasuk `krb_level`, `krb_gunung`), `users`, `magma_cache`, `magma_token`.
+  - [x] Implementasi `GET /api/v1/health`.
 - **Frontend (Abyan):**
   - [ ] Buat kerangka `/frontend` (React + Vite + Leaflet langsung, tanpa `react-leaflet`).
   - [ ] Siapkan layout responsif (posko desktop & ponsel relawan) lengkap dengan footer/banner wajib: *"MAGMA Indonesia, PVMBG"*, *"© OpenStreetMap contributors"*, dan *"Aplikasi ini bukan kanal peringatan resmi PVMBG"*.
@@ -36,10 +36,10 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 
 #### Phase B — Data OSM Jateng+DIY, Adapter Mock & Peta Kejadian
 - **Backend (Ridwan):**
-  - [ ] Jalankan `scripts/preprocess_osm.py` (`pyosmium` pada `java-latest.osm.pbf`) → hasilkan `data/desa_jateng_diy.geojson` (centroid) dan `data/titik_evakuasi_osm.csv`.
-  - [ ] Seed awal `villages`, `titik_evakuasi_osm.csv`, dan TEA Magelang 2012/2017 (27 titik berkoordinat) ke Neon.
-  - [ ] Implementasi `magma_adapter.py` mode `USE_MOCK_MAGMA=true` (fixture JSON realistis) + `GET /api/v1/events` dan `GET /api/v1/evacuation-points`.
-  - [ ] Implementasi `GET /api/v1/analysis/nearby` (bounding-box + Haversine Python `math`, tanpa `Shapely`).
+  - [x] Jalankan `scripts/preprocess_osm.py` (`pyosmium` pada `java-latest.osm.pbf`) → hasilkan `data/desa_jateng_diy.geojson` (centroid) dan `data/titik_evakuasi_osm.csv`.
+  - [x] Seed awal `villages`, `titik_evakuasi_osm.csv`, dan TEA Magelang 2012/2017 (27 titik berkoordinat) ke Neon.
+  - [x] Implementasi `magma_adapter.py` mode `USE_MOCK_MAGMA=true` (fixture JSON realistis) + `GET /api/v1/events` dan `GET /api/v1/evacuation-points`.
+  - [x] Implementasi `GET /api/v1/analysis/nearby` (bounding-box + Haversine Python `math`, tanpa `Shapely`).
 - **Frontend (Abyan):**
   - [ ] Tampilkan peta Leaflet se-Indonesia dengan marker gempa bumi (`berpotensi_tsunami`), gunung api (status, VAR, VEN, VONA), serta gerakan tanah berkoordinat (gerakan tanah dengan koordinat `null` ditampilkan di daftar saja), tanpa logo PVMBG/ESDM.
   - [ ] Implementasi klik kejadian → tampilkan lingkaran radius bantu (`5`, `10`, `15`, `20` km berlabel *"Radius analisis pengguna, bukan radius rekomendasi resmi PVMBG"*), tampilkan teks rekomendasi resmi PVMBG apa adanya + tanggal laporan (beserta catatan sektoral Merapi), dan panggil `/api/v1/analysis/nearby`.
@@ -49,8 +49,8 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 
 #### Phase C — Adapter Live MAGMA, Panel Lengkap & Sync Hari 1
 - **Backend (Ridwan):**
-  - [ ] Petakan endpoint & field API MAGMA asli ([docs/api-magma.md](api-magma.md)) ke `magma_adapter.py`: `/api/v2/volcano/list`, `/api/v2/volcano/list/status-date`, `/api/v2/volcano/var`, `/api/v2/volcano/ven`, `/api/v2/volcano/vona`, `/api/v2/earthquake-tsunami`, dan `/api/v2/ground-movement` (tanpa fallback daftar gunung manual).
-  - [ ] Simpan token di `magma_token` dan pakai sampai `expired_at` atau respons `401` (login ulang maksimal 1 kali per jam; **jangan** log URL login); aktifkan `magma_cache` (TTL 1–2 menit, aman di bawah batas `60/menit` & `5.000/hari`) serta flag `is_stale`.
+  - [x] Petakan endpoint & field API MAGMA asli ([docs/api-magma.md](api-magma.md)) ke `magma_adapter.py`: `/api/v2/volcano/list`, `/api/v2/volcano/list/status-date`, `/api/v2/volcano/var`, `/api/v2/volcano/ven`, `/api/v2/volcano/vona`, `/api/v2/earthquake-tsunami`, dan `/api/v2/ground-movement` (tanpa fallback daftar gunung manual).
+  - [x] Simpan token di `magma_token` dan pakai sampai `expired_at` atau respons `401` (login ulang maksimal 1 kali per jam; **jangan** log URL login); aktifkan `magma_cache` (TTL 1–2 menit, aman di bawah batas `60/menit` & `5.000/hari`) serta flag `is_stale`.
 - **Frontend (Abyan):**
   - [ ] Rapikan panel daftar desa (nama, kecamatan, kabupaten, provinsi, jarak, label KRB netral) dan panel titik evakuasi terdekat (lengkap dengan jenis, label KRB netral, & sumber per titik).
 - **Sync Check 1 (Malam Hari 1):**
