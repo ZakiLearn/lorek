@@ -1,0 +1,110 @@
+{
+  "earthquakes": [
+    {
+      "id": "mock-eq-001",
+      "terjadi_pada": "2026-12-10T19:15:00+07:00",
+      "lintang": -7.85,
+      "bujur": 110.35,
+      "magnitudo": 4.2,
+      "kedalaman_km": 12.0,
+      "intensitas": "III MMI",
+      "berpotensi_tsunami": false,
+      "wilayah_teks": "15 km Tenggara Bantul, DIY",
+      "in_coverage_area": true,
+      "sumber": "MAGMA Indonesia, PVMBG",
+      "diterbitkan_pada": "2026-12-10T19:18:00+07:00"
+    },
+    {
+      "id": "mock-eq-002",
+      "terjadi_pada": "2026-12-10T14:20:00+07:00",
+      "lintang": -7.08,
+      "bujur": 130.07,
+      "magnitudo": 5.5,
+      "kedalaman_km": 130.0,
+      "intensitas": null,
+      "berpotensi_tsunami": false,
+      "wilayah_teks": "Laut Banda, Maluku",
+      "in_coverage_area": false,
+      "sumber": "MAGMA Indonesia, PVMBG",
+      "diterbitkan_pada": "2026-12-10T14:25:00+07:00"
+    }
+  ],
+  "volcanoes": [
+    {
+      "id": "MER",
+      "code": "MER",
+      "nama_gunung": "Merapi",
+      "lintang": -7.542,
+      "bujur": 110.442,
+      "ga_status": 3,
+      "status_resmi": "Level III (Siaga)",
+      "rekomendasi_resmi": "Potensi bahaya saat ini berupa guguran lava dan awanpanas pada sektor selatan-barat daya meliputi Sungai Boyong sejauh maksimal 5 km, Sungai Bedog, Krasak, Bebeng sejauh maksimal 7 km.",
+      "tanggal_laporan": "2026-12-10",
+      "catatan_sektoral": "Rekomendasi Merapi bersifat sektoral per alur sungai, bukan satu lingkaran.",
+      "in_coverage_area": true,
+      "diperbarui_pada": "2026-12-10T18:00:00+07:00",
+      "sumber": "MAGMA Indonesia, PVMBG"
+    },
+    {
+      "id": "SLA",
+      "code": "SLA",
+      "nama_gunung": "Slamet",
+      "lintang": -7.242,
+      "bujur": 109.208,
+      "ga_status": 2,
+      "status_resmi": "Level II (Waspada)",
+      "rekomendasi_resmi": "Masyarakat dan pengunjung/wisatawan tidak berada/beraktivitas dalam radius 2 km dari kawah puncak G. Slamet.",
+      "tanggal_laporan": "2026-12-10",
+      "catatan_sektoral": null,
+      "in_coverage_area": true,
+      "diperbarui_pada": "2026-12-10T18:00:00+07:00",
+      "sumber": "MAGMA Indonesia, PVMBG"
+    },
+    {
+      "id": "SMR",
+      "code": "SMR",
+      "nama_gunung": "Semeru",
+      "lintang": -8.108,
+      "bujur": 112.922,
+      "ga_status": 3,
+      "status_resmi": "Level III (Siaga)",
+      "rekomendasi_resmi": "Tidak melakukan aktivitas apapun di sektor tenggara di sepanjang Besuk Kobokan sejauh 13 km dari puncak.",
+      "tanggal_laporan": "2026-12-10",
+      "catatan_sektoral": null,
+      "in_coverage_area": false,
+      "diperbarui_pada": "2026-12-10T18:00:00+07:00",
+      "sumber": "MAGMA Indonesia, PVMBG"
+    }
+  ],
+  "ground_movements": [
+    {
+      "id": "mock-gm-001",
+      "judul": "Tanggapan Gerakan Tanah Kab. Magelang",
+      "terjadi_pada": "2026-12-10T10:00:00+07:00",
+      "lintang": null,
+      "bujur": null,
+      "provinsi": "Jawa Tengah",
+      "kabupaten_kota": "Magelang",
+      "kecamatan": "Salaman",
+      "kelurahan": null,
+      "deskripsi": "Gerakan tanah tipe longsoran bahan rombakan pada lereng perbukitan.",
+      "rekomendasi": "Waspada saat hujan lebat dan hindari lereng curam.",
+      "in_coverage_area": true,
+      "sumber": "MAGMA Indonesia, PVMBG"
+    }
+  ],
+  "vonas": [
+    {
+      "uuid": "mock-vona-001",
+      "noticenumber": "2026MER001",
+      "volcano_code": "MER",
+      "volcano_name": "Merapi",
+      "lintang": -7.542,
+      "bujur": 110.442,
+      "cu_code": "ORANGE",
+      "issued_utc": "2026-12-10T11:00:00Z",
+      "description": "Volcanic ash observation notice (mock fixture).",
+      "sumber": "MAGMA Indonesia, PVMBG"
+    }
+  ]
+}
