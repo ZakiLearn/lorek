@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from api.core.config import settings
 from api.models.db_models import EvacuationPoint, Village
+from api.services.geo import haversine_km
 
 DATA_DIR = ROOT / "data"
 VILLAGES_GEOJSON = DATA_DIR / "desa_jateng_diy.geojson"
@@ -73,7 +74,22 @@ def _seed_villages(db: Session) -> int:
     return len(rows)
 
 
-def _seed_evacuation_csv(db: Session, csv_path: Path) -> int:
+def _nearest_desa_kode(
+    lat: float, lon: float, villages: list[tuple[str, float, float]]
+) -> str | None:
+    best_kode: str | None = None
+    best_dist = 15.0  # km threshold
+    for kode, vlat, vlon in villages:
+        d = haversine_km(lat, lon, vlat, vlon)
+        if d < best_dist:
+            best_dist = d
+            best_kode = kode
+    return best_kode
+
+
+def _seed_evacuation_csv(
+    db: Session, csv_path: Path, villages: list[tuple[str, float, float]]
+) -> int:
     if not csv_path.exists():
         return 0
 
@@ -91,6 +107,7 @@ def _seed_evacuation_csv(db: Session, csv_path: Path) -> int:
             # Deterministic UUID so re-running seed_db.py is strictly idempotent.
             point_id = uuid.uuid5(UUID_NAMESPACE, f"{sumber}|{nama}|{lat:.6f}|{lon:.6f}")
             kap_raw = (rec.get("kapasitas") or "").strip()
+            desa_kode = (rec.get("desa_kode") or "").strip() or _nearest_desa_kode(lat, lon, villages)
             rows.append(
                 {
                     "id": point_id,
@@ -99,6 +116,7 @@ def _seed_evacuation_csv(db: Session, csv_path: Path) -> int:
                     "lintang": lat,
                     "bujur": lon,
                     "lokasi_perkiraan": (rec.get("lokasi_perkiraan") or "false").strip().lower() == "true",
+                    "desa_kode": desa_kode,
                     "alamat": (rec.get("alamat") or "").strip() or None,
                     "kapasitas": int(kap_raw) if kap_raw.isdigit() else None,
                     "sumber": sumber,
@@ -119,6 +137,7 @@ def _seed_evacuation_csv(db: Session, csv_path: Path) -> int:
             "lintang": stmt.excluded.lintang,
             "bujur": stmt.excluded.bujur,
             "lokasi_perkiraan": stmt.excluded.lokasi_perkiraan,
+            "desa_kode": stmt.excluded.desa_kode,
             "alamat": stmt.excluded.alamat,
             "kapasitas": stmt.excluded.kapasitas,
             "sumber": stmt.excluded.sumber,
@@ -137,9 +156,14 @@ def main() -> None:
         n_villages = _seed_villages(db)
         print(f"Seeded villages: {n_villages}")
 
+        villages = [
+            (v.kode, v.centroid_lat, v.centroid_lon)
+            for v in db.scalars(select(Village)).all()
+        ]
+
         total_evac = 0
         for path in EVAC_CSVS:
-            count = _seed_evacuation_csv(db, path)
+            count = _seed_evacuation_csv(db, path, villages)
             if count:
                 print(f"Seeded {path.name}: {count}")
                 total_evac += count
