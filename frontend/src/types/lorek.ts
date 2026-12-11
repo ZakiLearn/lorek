@@ -79,6 +79,8 @@ export interface AdminEvacuationPoint {
   krb_level?: number | null;
   krb_gunung?: string | null;
   krb_label: string;
+  desa_kode?: string | null;
+  updated_at?: string | null;
 }
 
 export interface EvacuationPointCreate {
