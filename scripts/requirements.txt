@@ -1,0 +1,6 @@
+-r ../requirements.txt
+osmium>=4.0.0,<5.0.0
+openpyxl>=3.1.5,<4.0.0
+pypdf>=5.0.0,<6.0.0
+pytest>=8.3.0,<9.0.0
+pip-audit>=2.7.0,<3.0.0
