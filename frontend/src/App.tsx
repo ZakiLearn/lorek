@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ComplianceFooter } from './components/ComplianceFooter';
 import { DisasterMap } from './components/DisasterMap';
 import { SidebarPanel } from './components/SidebarPanel';
 import { TopBar } from './components/TopBar';
 import { useEvents } from './hooks/useEvents';
 import { useNearbyAnalysis } from './hooks/useNearbyAnalysis';
+import { AdminLoginPage } from './pages/AdminLoginPage';
+import { AdminPanelPage } from './pages/AdminPanelPage';
 import type { DisasterEvent, Village } from './types/lorek';
 
 function DashboardPage() {
@@ -89,37 +91,13 @@ function DashboardPage() {
   );
 }
 
-function AdminPlaceholderPage() {
-  return (
-    <div style={{ padding: '32px', maxWidth: '480px', margin: '0 auto' }}>
-      <h1 style={{ fontSize: '18px', fontWeight: 600 }}>
-        Admin LOREK (Jadwal Hari 2 — Phase E)
-      </h1>
-      <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-        Halaman login dan CRUD titik evakuasi akan dibangun pada Hari 2 sesuai
-        PLANNING.md.
-      </p>
-      <Link
-        to="/"
-        style={{
-          fontSize: '13px',
-          color: 'var(--accent-primary)',
-          fontWeight: 500,
-        }}
-      >
-        &larr; Kembali ke Peta Utama
-      </Link>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
-        <Route path="/admin/login" element={<AdminPlaceholderPage />} />
-        <Route path="/admin" element={<AdminPlaceholderPage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin" element={<AdminPanelPage />} />
       </Routes>
     </BrowserRouter>
   );

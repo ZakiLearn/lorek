@@ -62,3 +62,40 @@ export interface AuthToken {
   token_type: string;
 }
 
+export type EvacuationJenis = 'gedung_pengungsian' | 'titik_kumpul' | 'lainnya';
+
+export interface AdminEvacuationPoint {
+  id: string;
+  nama: string;
+  jenis: EvacuationJenis;
+  lintang: number;
+  bujur: number;
+  lokasi_perkiraan: boolean;
+  alamat?: string | null;
+  kapasitas?: number | null;
+  sumber: string;
+  sumber_url?: string | null;
+  lisensi: string;
+  krb_level?: number | null;
+  krb_gunung?: string | null;
+  krb_label: string;
+  desa_kode?: string | null;
+  updated_at?: string | null;
+}
+
+export interface EvacuationPointCreate {
+  nama: string;
+  jenis: EvacuationJenis;
+  lintang: number;
+  bujur: number;
+  lokasi_perkiraan?: boolean;
+  alamat?: string | null;
+  kapasitas?: number | null;
+  sumber: string;
+  sumber_url?: string | null;
+  lisensi?: string;
+}
+
+export type EvacuationPointUpdate = Partial<EvacuationPointCreate>;
+
+

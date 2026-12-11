@@ -25,10 +25,14 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 #### Phase A — Briefing (Selesai), Setup Monorepo & Skema Database
 - **Bersama:**
 <<<<<<< HEAD
+<<<<<<< HEAD
   - [x] Ikuti *technical briefing* MAGMA API, catat endpoint resmi, batas rate limit, TTL cache, serta konfirmasi panitia soal hosting (Vercel + Neon) dan dokumen resmi BPBD.
 =======
   - [x] *Technical briefing* MAGMA API selesai (10 Des 2026); spesifikasi endpoint resmi dirangkum di [docs/api-magma.md](api-magma.md).
 >>>>>>> b828e9f117a23f27cb88289e27b1b454a0f391eb
+=======
+  - [x] *Technical briefing* MAGMA API selesai (10 Des 2026); spesifikasi endpoint resmi dirangkum di [docs/api-magma.md](api-magma.md).
+>>>>>>> zakiWork
 - **Backend (Ridwan):**
   - [x] Buat kerangka `/api` (FastAPI), `vercel.json` (dengan `excludeFiles` untuk `data/**`, `scripts/**`, `docs/**`), dan pastikan [.env.example](../.env.example) lengkap.
   - [x] Setup database **Neon PostgreSQL** (hanya DB) dan buat 5 tabel: `villages` (termasuk `krb_level`, `krb_gunung`), `evacuation_points` (termasuk `krb_level`, `krb_gunung`), `users`, `magma_cache`, `magma_token`.
