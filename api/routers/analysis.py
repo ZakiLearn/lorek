@@ -76,6 +76,7 @@ def nearby_analysis(
                 lintang=ep.lintang,
                 bujur=ep.bujur,
                 lokasi_perkiraan=ep.lokasi_perkiraan,
+                desa_kode=ep.desa_kode,
                 alamat=ep.alamat,
                 kapasitas=ep.kapasitas,
                 sumber=ep.sumber,
@@ -84,6 +85,7 @@ def nearby_analysis(
                 krb_level=ep.krb_level,
                 krb_gunung=ep.krb_gunung,
                 krb_label=format_krb_label(ep.krb_level, ep.krb_gunung),
+                updated_at=ep.updated_at.isoformat() if ep.updated_at else None,
                 distance_km=round(dist, 2),
             )
         )

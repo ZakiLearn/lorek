@@ -99,6 +99,14 @@ class VillageNearby(BaseModel):
     krb_label: str
 
 
+class VillageRef(BaseModel):
+    kode: str
+    nama: str
+    kecamatan: str
+    kabupaten: str
+    provinsi: str
+
+
 class EvacuationPointOut(BaseModel):
     id: str
     nama: str
@@ -106,6 +114,7 @@ class EvacuationPointOut(BaseModel):
     lintang: float
     bujur: float
     lokasi_perkiraan: bool = False
+    desa_kode: str | None = None
     alamat: str | None = None
     kapasitas: int | None = None
     sumber: str
@@ -114,6 +123,7 @@ class EvacuationPointOut(BaseModel):
     krb_level: int | None = None
     krb_gunung: str | None = None
     krb_label: str
+    updated_at: str | None = None
 
 
 class EvacuationPointNearby(EvacuationPointOut):

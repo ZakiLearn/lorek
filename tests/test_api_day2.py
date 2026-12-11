@@ -102,6 +102,7 @@ def test_admin_crud_lifecycle_and_validation() -> None:
                 "jenis": "gedung_pengungsian",
                 "lintang": -7.65,
                 "bujur": 110.45,
+                "desa_kode": "osm-rel-3815057",
                 "kapasitas": 300,
                 "sumber": "Input admin uji",
             },
@@ -109,6 +110,8 @@ def test_admin_crud_lifecycle_and_validation() -> None:
         assert created.status_code == 201
         point_id = created.json()["id"]
         assert created.json()["krb_label"] == "Di luar KRB gunung api"
+        assert created.json()["desa_kode"] == "osm-rel-3815057"
+        assert created.json()["updated_at"] is not None
 
         # Patch
         updated = client.patch(
@@ -173,3 +176,36 @@ def test_parse_krb_response_ignores_advisory() -> None:
     assert parse_krb_response(
         {"data": {"volcano": None, "volcano_advisory": {"namobj": "MERAPI", "indga": 2}}}
     ) == (None, None)
+
+
+def test_list_villages_endpoint() -> None:
+    from api.models.db_models import Village
+
+    class _FakeVillageScalars:
+        def all(self):
+            return [
+                Village(
+                    kode="osm-rel-3815057",
+                    nama="Tlogolele",
+                    kecamatan="Selo",
+                    kabupaten="Boyolali",
+                    provinsi="Jawa Tengah",
+                    centroid_lat=-7.518,
+                    centroid_lon=110.416,
+                )
+            ]
+
+    class _FakeVillageDB:
+        def scalars(self, stmt):
+            return _FakeVillageScalars()
+
+    app.dependency_overrides[get_db] = lambda: _FakeVillageDB()
+    try:
+        resp = client.get("/api/v1/villages", params={"q": "Tlogolele", "limit": 10})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert len(body) == 1
+        assert body[0]["kode"] == "osm-rel-3815057"
+        assert body[0]["nama"] == "Tlogolele"
+    finally:
+        app.dependency_overrides.clear()

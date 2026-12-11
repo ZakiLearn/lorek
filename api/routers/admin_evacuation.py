@@ -24,6 +24,7 @@ def _to_out(row: EvacuationPoint) -> EvacuationPointOut:
         lintang=row.lintang,
         bujur=row.bujur,
         lokasi_perkiraan=row.lokasi_perkiraan,
+        desa_kode=row.desa_kode,
         alamat=row.alamat,
         kapasitas=row.kapasitas,
         sumber=row.sumber,
@@ -32,6 +33,7 @@ def _to_out(row: EvacuationPoint) -> EvacuationPointOut:
         krb_level=row.krb_level,
         krb_gunung=row.krb_gunung,
         krb_label=format_krb_label(row.krb_level, row.krb_gunung),
+        updated_at=row.updated_at.isoformat() if row.updated_at else None,
     )
 
 
