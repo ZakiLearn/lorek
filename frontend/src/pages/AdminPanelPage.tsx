@@ -6,8 +6,9 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { AdminShell } from '../components/AdminShell';
 import type {
   AdminEvacuationPoint,
   EvacuationJenis,
@@ -379,135 +380,94 @@ export function AdminPanelPage() {
   if (!token) return null;
 
   return (
-    <div style={{ padding: '0 24px 24px', maxWidth: '1040px', margin: '0 auto' }}>
-      <div
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 20,
-          backgroundColor: 'var(--bg-primary, #ffffff)',
-          paddingTop: '24px',
-          paddingBottom: '14px',
-          marginBottom: '16px',
-          borderBottom: '1px solid #e5e7eb',
-        }}
-      >
-        <header
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '16px',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-        >
-          <div>
-            <Link
-              to="/"
-              style={{
-                fontSize: '13px',
-                color: 'var(--accent-primary)',
-                fontWeight: 500,
-                textDecoration: 'none',
-              }}
-            >
-              &larr; Kembali ke Peta Utama
-            </Link>
-            <h1 style={{ fontSize: '20px', fontWeight: 600, marginTop: '6px', marginBottom: 0 }}>
-              Panel Admin — Titik Evakuasi
-            </h1>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '6px',
-              border: '1px solid #d1d5db',
-              backgroundColor: '#ffffff',
-              fontSize: '13px',
-              cursor: 'pointer',
-            }}
-          >
-            Keluar
-          </button>
-        </header>
-
+    <AdminShell onLogout={handleLogout}>
+      <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px',
+            position: 'sticky',
+            top: '56px',
+            zIndex: 20,
+            backgroundColor: 'var(--bg-main, #ffffff)',
+            paddingTop: '4px',
+            paddingBottom: '14px',
+            marginBottom: '16px',
+            borderBottom: '1px solid var(--border-color, #e5e7eb)',
           }}
         >
-          <h2 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>
-            Daftar Titik Evakuasi ({filteredPoints.length}
-            {filteredPoints.length !== points.length
-              ? ` dari ${points.length}`
-              : ''}
-            )
-          </h2>
-
           <div
             style={{
               display: 'flex',
-              gap: '8px',
-              flexWrap: 'wrap',
+              justifyContent: 'space-between',
               alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '12px',
             }}
           >
-            <input
-              type="search"
-              placeholder="Cari nama, alamat, atau sumber..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+            <h1 style={{ fontSize: '18px', fontWeight: 600, margin: 0 }}>
+              Daftar Titik Evakuasi ({filteredPoints.length}
+              {filteredPoints.length !== points.length
+                ? ` dari ${points.length}`
+                : ''}
+              )
+            </h1>
+
+            <div
               style={{
-                padding: '7px 10px',
-                borderRadius: '6px',
-                border: '1px solid #d1d5db',
-                fontSize: '13px',
-                minWidth: '220px',
-              }}
-            />
-            <select
-              value={filterJenis}
-              onChange={(e) =>
-                setFilterJenis(e.target.value as 'all' | EvacuationJenis)
-              }
-              style={{
-                padding: '7px 10px',
-                borderRadius: '6px',
-                border: '1px solid #d1d5db',
-                fontSize: '13px',
+                display: 'flex',
+                gap: '8px',
+                flexWrap: 'wrap',
+                alignItems: 'center',
               }}
             >
-              <option value="all">Semua Jenis</option>
-              <option value="gedung_pengungsian">Gedung Pengungsian</option>
-              <option value="titik_kumpul">Titik Kumpul</option>
-              <option value="lainnya">Lainnya</option>
-            </select>
-            <button
-              type="button"
-              onClick={openCreateModal}
-              style={{
-                padding: '8px 14px',
-                borderRadius: '6px',
-                border: 'none',
-                backgroundColor: 'var(--accent-primary, #1d4ed8)',
-                color: '#ffffff',
-                fontSize: '13px',
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
-            >
-              + Tambah Titik
-            </button>
+              <input
+                type="search"
+                placeholder="Cari nama, alamat, atau sumber..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid #d1d5db',
+                  fontSize: '13px',
+                  minWidth: '220px',
+                }}
+              />
+              <select
+                value={filterJenis}
+                onChange={(e) =>
+                  setFilterJenis(e.target.value as 'all' | EvacuationJenis)
+                }
+                style={{
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid #d1d5db',
+                  fontSize: '13px',
+                }}
+              >
+                <option value="all">Semua Jenis</option>
+                <option value="gedung_pengungsian">Gedung Pengungsian</option>
+                <option value="titik_kumpul">Titik Kumpul</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+              <button
+                type="button"
+                onClick={openCreateModal}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  backgroundColor: 'var(--accent-primary, #1d4ed8)',
+                  color: '#ffffff',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                + Tambah Titik
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
       {error && (
         <div
@@ -588,12 +548,29 @@ export function AdminPanelPage() {
                     textAlign: 'left',
                   }}
                 >
-                  <th style={{ padding: '8px', width: '36px' }}>
+                  <th
+                    onClick={toggleSelectPage}
+                    style={{
+                      padding: 0,
+                      width: '44px',
+                      height: '44px',
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                    }}
+                    title="Pilih semua di halaman ini"
+                  >
                     <input
                       type="checkbox"
                       checked={allPageSelected}
                       onChange={toggleSelectPage}
+                      onClick={(e) => e.stopPropagation()}
                       aria-label="Pilih semua di halaman ini"
+                      style={{
+                        width: '16px',
+                        height: '16px',
+                        cursor: 'pointer',
+                        verticalAlign: 'middle',
+                      }}
                     />
                   </th>
                   <th
@@ -636,14 +613,29 @@ export function AdminPanelPage() {
                     }}
                   >
                     <td
-                      style={{ padding: '8px' }}
-                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        padding: 0,
+                        width: '44px',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSelectRow(pt.id);
+                      }}
                     >
                       <input
                         type="checkbox"
                         checked={selectedIds.has(pt.id)}
                         onChange={() => toggleSelectRow(pt.id)}
+                        onClick={(e) => e.stopPropagation()}
                         aria-label={`Pilih ${pt.nama}`}
+                        style={{
+                          width: '16px',
+                          height: '16px',
+                          cursor: 'pointer',
+                          verticalAlign: 'middle',
+                        }}
                       />
                     </td>
                     <td style={{ padding: '8px', maxWidth: '240px' }}>
@@ -1457,6 +1449,7 @@ export function AdminPanelPage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </AdminShell>
   );
 }
