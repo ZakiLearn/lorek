@@ -352,29 +352,60 @@ export function AdminPanelPage() {
     setNotice(null);
     setIsBulkDeleting(true);
     const ids = Array.from(selectedIds);
-    try {
-      await Promise.all(
-        ids.map((id) => apiClient.deleteEvacuationPoint(token, id))
-      );
-      setPoints((prev) => prev.filter((item) => !selectedIds.has(item.id)));
-      setDetailPoint((prev) =>
-        prev && selectedIds.has(prev.id) ? null : prev
-      );
-      setSelectedIds(new Set());
-      setBulkDeleteOpen(false);
-      setNotice(`${ids.length} titik evakuasi berhasil dihapus.`);
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'Gagal menghapus titik terpilih.';
-      if (msg.toLowerCase().includes('unauthorized')) {
-        localStorage.removeItem(ADMIN_TOKEN_KEY);
-        navigate('/admin/login', { replace: true });
-        return;
+    const results = await Promise.allSettled(
+      ids.map((id) => apiClient.deleteEvacuationPoint(token, id))
+    );
+
+    const deletedIds = new Set<string>();
+    const failedMessages: string[] = [];
+    let unauthorized = false;
+
+    results.forEach((res, idx) => {
+      if (res.status === 'fulfilled') {
+        deletedIds.add(ids[idx]);
+      } else {
+        const msg =
+          res.reason instanceof Error
+            ? res.reason.message
+            : 'Gagal menghapus titik.';
+        if (msg.toLowerCase().includes('unauthorized')) {
+          unauthorized = true;
+        } else {
+          failedMessages.push(msg);
+        }
       }
-      setError(msg);
-    } finally {
-      setIsBulkDeleting(false);
+    });
+
+    if (deletedIds.size > 0) {
+      setPoints((prev) => prev.filter((item) => !deletedIds.has(item.id)));
+      setDetailPoint((prev) =>
+        prev && deletedIds.has(prev.id) ? null : prev
+      );
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        deletedIds.forEach((id) => next.delete(id));
+        return next;
+      });
     }
+
+    setIsBulkDeleting(false);
+
+    if (unauthorized) {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      navigate('/admin/login', { replace: true });
+      return;
+    }
+
+    if (failedMessages.length > 0) {
+      setError(
+        `${deletedIds.size} titik terhapus, ${failedMessages.length} gagal: ${failedMessages[0]}`
+      );
+      setBulkDeleteOpen(false);
+      return;
+    }
+
+    setBulkDeleteOpen(false);
+    setNotice(`${deletedIds.size} titik evakuasi berhasil dihapus.`);
   };
 
   if (!token) return null;
@@ -669,7 +700,7 @@ export function AdminPanelPage() {
                       </span>
                     </td>
                     <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
-                      {pt.krb_label && pt.krb_label !== 'Di luar KRB' ? (
+                      {pt.krb_level != null ? (
                         <span
                           style={{
                             display: 'inline-block',

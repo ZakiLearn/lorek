@@ -48,7 +48,14 @@ export function AdminLoginPage() {
         </Link>
       </div>
 
-      <h1 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '6px' }}>
+      <h1
+        style={{
+          fontSize: '20px',
+          fontWeight: 600,
+          marginBottom: '6px',
+          color: '#111827',
+        }}
+      >
         Login Admin LOREK
       </h1>
       <p
@@ -83,7 +90,9 @@ export function AdminLoginPage() {
         style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
       >
         <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 500 }}>Email</span>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: '#111827' }}>
+            Email
+          </span>
           <input
             type="email"
             required
@@ -94,13 +103,17 @@ export function AdminLoginPage() {
               padding: '8px 10px',
               borderRadius: '6px',
               border: '1px solid #d1d5db',
+              backgroundColor: '#ffffff',
+              color: '#111827',
               fontSize: '14px',
             }}
           />
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 500 }}>Kata Sandi</span>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: '#111827' }}>
+            Kata Sandi
+          </span>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
             <input
               type={showPassword ? 'text' : 'password'}
@@ -113,6 +126,8 @@ export function AdminLoginPage() {
                 padding: '8px 38px 8px 10px',
                 borderRadius: '6px',
                 border: '1px solid #d1d5db',
+                backgroundColor: '#ffffff',
+                color: '#111827',
                 fontSize: '14px',
               }}
             />

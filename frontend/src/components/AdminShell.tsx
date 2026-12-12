@@ -43,7 +43,8 @@ const adminShellStyles = `
     --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
 
     display: flex;
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
     width: 100%;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: var(--bg-main);
@@ -330,6 +331,8 @@ const adminShellStyles = `
     flex-direction: column;
     flex: 1;
     min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
   }
 
   .admin-top-header {

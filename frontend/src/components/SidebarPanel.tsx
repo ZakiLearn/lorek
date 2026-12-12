@@ -4,10 +4,12 @@ import type {
   EvacuationPoint,
   NearbyAnalysisResponse,
   Village,
+  VonaNotice,
 } from '../types/lorek';
 
 interface SidebarPanelProps {
   events: DisasterEvent[];
+  vonas: VonaNotice[];
   selectedEvent: DisasterEvent | null;
   onSelectEvent: (ev: DisasterEvent) => void;
   radiusKm: number;
@@ -50,8 +52,41 @@ function getStatusBadgeStyle(status?: string) {
   };
 }
 
+function exportVillagesCsv(villages: Village[], radiusKm: number) {
+  const headers = [
+    'Kode Desa',
+    'Nama Desa',
+    'Kecamatan',
+    'Kabupaten',
+    'Provinsi',
+    'Jarak (km)',
+    'Status KRB',
+  ];
+  const rows = villages.map((v) => [
+    v.kode,
+    v.nama,
+    v.kecamatan,
+    v.kabupaten,
+    v.provinsi,
+    String(v.distance_km),
+    v.krb_label,
+  ]);
+  const csv = [headers, ...rows]
+    .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `desa-sekitar-${radiusKm}km.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export function SidebarPanel({
   events,
+  vonas,
   selectedEvent,
   onSelectEvent,
   radiusKm,
@@ -62,491 +97,266 @@ export function SidebarPanel({
   onSelectVillage,
 }: SidebarPanelProps) {
   const [activeTab, setActiveTab] = useState<'villages' | 'evac'>('villages');
+  const [filterType, setFilterType] = useState<
+    'all' | 'earthquake' | 'volcano' | 'ground_movement'
+  >('all');
 
-  const officialRadius = selectedEvent?.radius_rekomendasi_km ?? null;
-  const isOfficial = officialRadius !== null && radiusKm === officialRadius;
-
-  const villages: Village[] = analysis?.villages ?? [];
-  const evacPoints: EvacuationPoint[] = analysis?.evacuation_points ?? [];
+  const filteredEvents = events.filter((ev) =>
+    filterType === 'all' ? true : ev.type === filterType
+  );
 
   return (
-    <aside className="sidebar-panel" aria-label="Panel informasi kejadian dan analisis">
+    <aside className="sidebar-panel" aria-label="Panel Kejadian dan Analisis">
       {/* Daftar Kejadian */}
-      <div
-        style={{
-          padding: '12px 16px',
-          borderBottom: '1px solid var(--border-default)',
-          maxHeight: '38%',
-          overflowY: 'auto',
-        }}
-      >
+      <div className="sidebar-section">
         <div
           style={{
-            fontSize: '11px',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-            color: 'var(--text-muted)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             marginBottom: '8px',
           }}
         >
-          Kejadian Terkini ({events.length})
+          <span className="section-title">Kejadian Terbaru ({filteredEvents.length})</span>
+          <select
+            aria-label="Filter jenis kejadian"
+            value={filterType}
+            onChange={(e) =>
+              setFilterType(
+                e.target.value as 'all' | 'earthquake' | 'volcano' | 'ground_movement'
+              )
+            }
+            style={{
+              fontSize: '11px',
+              padding: '3px 6px',
+              borderRadius: '4px',
+              border: '1px solid var(--border-default)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <option value="all">Semua</option>
+            <option value="earthquake">Gempa</option>
+            <option value="volcano">Gunung Api</option>
+            <option value="ground_movement">Gerakan Tanah</option>
+          </select>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {events.map((ev) => {
+        <div className="event-list">
+          {filteredEvents.map((ev) => {
             const isSelected = selectedEvent?.id === ev.id;
             return (
               <button
                 key={ev.id}
                 type="button"
-                onClick={() => {
-                  onSelectVillage(null);
-                  onSelectEvent(ev);
-                }}
-                style={{
-                  textAlign: 'left',
-                  padding: '10px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid var(--border-default)',
-                  borderLeft: isSelected
-                    ? '3px solid var(--accent-primary)'
-                    : '1px solid var(--border-default)',
-                  background: isSelected ? '#EFF6FF' : 'var(--bg-surface)',
-                  cursor: 'pointer',
-                }}
+                onClick={() => onSelectEvent(ev)}
+                className={`event-card ${isSelected ? 'is-selected' : ''}`}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: '13px',
-                      fontWeight: 600,
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    {ev.title}
-                  </span>
-                  {ev.type === 'volcano' && ev.status_level && (
+                <div className="event-card-header">
+                  <span className="event-title">{ev.title}</span>
+                  {ev.type === 'volcano' && ev.status_resmi && (
                     <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 500,
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
-                        whiteSpace: 'nowrap',
-                        ...getStatusBadgeStyle(ev.status_level),
-                      }}
+                      className="status-badge"
+                      style={getStatusBadgeStyle(ev.status_resmi)}
                     >
-                      {ev.status_level}
+                      {ev.status_resmi}
                     </span>
                   )}
-                  {ev.type === 'earthquake' && ev.magnitude !== undefined && (
-                    <span
-                      className="tabular-nums"
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
-                        color: 'var(--status-awas-text)',
-                        background: 'var(--status-awas-bg)',
-                        border: '1px solid var(--status-awas-border)',
-                      }}
-                    >
-                      M {ev.magnitude.toFixed(1)}
-                    </span>
+                  {ev.type === 'earthquake' && ev.magnitudo != null && (
+                    <span className="mag-badge">M {ev.magnitudo}</span>
                   )}
                 </div>
-                <div
-                  style={{
-                    fontSize: '12px',
-                    color: 'var(--text-secondary)',
-                    marginTop: '4px',
-                  }}
-                >
-                  {ev.type === 'earthquake'
-                    ? `${ev.region ?? ''} · Kedalaman ${ev.depth_km ?? '-'} km`
-                    : `Koordinat: ${ev.lat.toFixed(3)}, ${ev.lon.toFixed(3)}`}
+
+                <div className="event-meta">
+                  <span>{ev.occurred_at}</span>
+                  {ev.berpotensi_tsunami && (
+                    <span style={{ color: '#b91c1c', fontWeight: 600 }}>
+                      Berpotensi Tsunami
+                    </span>
+                  )}
+                  {!ev.in_coverage_area && (
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      Luar Jateng/DIY
+                    </span>
+                  )}
                 </div>
               </button>
             );
           })}
         </div>
+
+        {vonas.length > 0 && (
+          <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-secondary)' }}>
+            <strong>VONA Terbaru:</strong> {vonas[0].volcano_name} ({vonas[0].cu_code}) —{' '}
+            {vonas[0].issued_utc}
+          </div>
+        )}
       </div>
 
-      {/* Panel Analisis Sekitar */}
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          minHeight: 0,
-        }}
-      >
-        {!selectedEvent ? (
-          <div
-            style={{
-              margin: '16px',
-              padding: '20px',
-              border: '1px dashed var(--border-strong)',
-              borderRadius: '8px',
-              textAlign: 'center',
-              fontSize: '13px',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            Pilih kejadian di peta atau daftar untuk melihat desa dan titik
-            evakuasi di sekitarnya.
+      {/* Detail Kejadian & Kontrol Radius */}
+      {selectedEvent && (
+        <div className="sidebar-section">
+          <div className="section-title" style={{ marginBottom: '6px' }}>
+            Detail &amp; Radius Analisis
           </div>
-        ) : (
-          <>
-            {/* Kontrol Radius */}
-            <div
-              style={{
-                padding: '12px 16px',
-                borderBottom: '1px solid var(--border-default)',
-                background: 'var(--bg-subtle)',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: '6px',
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  Radius Analisis
-                </span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    color: isOfficial ? '#C2410C' : 'var(--text-secondary)',
-                    fontWeight: 500,
-                  }}
-                >
-                  {isOfficial
-                    ? 'Radius rekomendasi resmi PVMBG'
-                    : 'Radius analisis pengguna, bukan rekomendasi resmi'}
-                </span>
-              </div>
 
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                {officialRadius !== null && (
-                  <button
-                    type="button"
-                    onClick={() => onChangeRadius(officialRadius)}
-                    className="tabular-nums"
-                    style={{
-                      padding: '5px 10px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      border:
-                        radiusKm === officialRadius
-                          ? '1px solid #C2410C'
-                          : '1px solid var(--border-strong)',
-                      background:
-                        radiusKm === officialRadius
-                          ? '#FFEDD5'
-                          : 'var(--bg-surface)',
-                      color:
-                        radiusKm === officialRadius
-                          ? '#C2410C'
-                          : 'var(--text-primary)',
-                    }}
-                  >
-                    {officialRadius} km (Resmi)
-                  </button>
-                )}
+          {selectedEvent.type === 'volcano' && (
+            <div style={{ fontSize: '12px', marginBottom: '10px', lineHeight: 1.45 }}>
+              {selectedEvent.tanggal_laporan && (
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                  Laporan: {selectedEvent.tanggal_laporan}
+                </div>
+              )}
+              {selectedEvent.rekomendasi_resmi && (
+                <p style={{ margin: '4px 0', color: 'var(--text-primary)' }}>
+                  <strong>Rekomendasi PVMBG:</strong> {selectedEvent.rekomendasi_resmi}
+                </p>
+              )}
+              {selectedEvent.catatan_sektoral && (
+                <p style={{ margin: '4px 0', color: 'var(--text-secondary)', fontSize: '11px' }}>
+                  <strong>Catatan Sektoral:</strong> {selectedEvent.catatan_sektoral}
+                </p>
+              )}
+            </div>
+          )}
+
+          {selectedEvent.type === 'ground_movement' && selectedEvent.deskripsi && (
+            <p style={{ fontSize: '12px', margin: '0 0 8px', color: 'var(--text-secondary)' }}>
+              {selectedEvent.deskripsi}
+            </p>
+          )}
+
+          {selectedEvent.lintang == null || selectedEvent.bujur == null ? (
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              Koordinat tidak tersedia untuk analisis radius spasial.
+            </p>
+          ) : (
+            <>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
                 {USER_RADII.map((km) => (
                   <button
                     key={km}
                     type="button"
                     onClick={() => onChangeRadius(km)}
-                    className="tabular-nums"
-                    style={{
-                      padding: '5px 10px',
-                      fontSize: '12px',
-                      fontWeight: 500,
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      border:
-                        radiusKm === km && !isOfficial
-                          ? '1px solid var(--accent-primary)'
-                          : '1px solid var(--border-strong)',
-                      background:
-                        radiusKm === km && !isOfficial
-                          ? '#EFF6FF'
-                          : 'var(--bg-surface)',
-                      color:
-                        radiusKm === km && !isOfficial
-                          ? 'var(--accent-primary)'
-                          : 'var(--text-primary)',
-                    }}
+                    className={`radius-btn ${radiusKm === km ? 'is-active' : ''}`}
                   >
                     {km} km
                   </button>
                 ))}
               </div>
-            </div>
-
-            {!selectedEvent.in_coverage_area ? (
-              <div
-                style={{
-                  margin: '16px',
-                  padding: '16px',
-                  border: '1px dashed var(--border-strong)',
-                  borderRadius: '8px',
-                  fontSize: '13px',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                Data desa belum tersedia untuk wilayah ini (cakupan desa saat
-                ini mencakup Jawa Tengah &amp; DI Yogyakarta).
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                {analysis?.query.radius_label ??
+                  'Radius analisis pengguna, bukan radius rekomendasi resmi PVMBG'}
               </div>
-            ) : (
-              <>
-                {/* Tab Desa / Titik Evakuasi */}
-                <div
-                  style={{
-                    display: 'flex',
-                    borderBottom: '1px solid var(--border-default)',
-                  }}
-                >
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Hasil Analisis Desa & Titik Evakuasi */}
+      {selectedEvent && selectedEvent.lintang != null && (
+        <div className="sidebar-section" style={{ flex: 1, minHeight: 0 }}>
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
+            <button
+              type="button"
+              onClick={() => setActiveTab('villages')}
+              className={`tab-btn ${activeTab === 'villages' ? 'is-active' : ''}`}
+            >
+              Desa ({analysis?.villages.length ?? 0})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('evac')}
+              className={`tab-btn ${activeTab === 'evac' ? 'is-active' : ''}`}
+            >
+              Titik Evakuasi ({analysis?.evacuation_points.length ?? 0})
+            </button>
+          </div>
+
+          {isAnalysisLoading ? (
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              Menganalisis wilayah sekitar...
+            </p>
+          ) : !analysis ? null : activeTab === 'villages' ? (
+            <div>
+              {analysis.villages.length > 0 && (
+                <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                    {analysis.krb_source}
+                  </span>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('villages')}
+                    onClick={() => exportVillagesCsv(analysis.villages, radiusKm)}
                     style={{
-                      flex: 1,
-                      padding: '10px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      border: 'none',
-                      borderBottom:
-                        activeTab === 'villages'
-                          ? '2px solid var(--accent-primary)'
-                          : '2px solid transparent',
+                      fontSize: '11px',
+                      padding: '4px 8px',
+                      borderRadius: '4px',
+                      border: '1px solid var(--border-strong)',
                       background: 'var(--bg-surface)',
-                      color:
-                        activeTab === 'villages'
-                          ? 'var(--accent-primary)'
-                          : 'var(--text-secondary)',
                       cursor: 'pointer',
                     }}
                   >
-                    Daftar Desa ({villages.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('evac')}
-                    style={{
-                      flex: 1,
-                      padding: '10px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      border: 'none',
-                      borderBottom:
-                        activeTab === 'evac'
-                          ? '2px solid var(--accent-evac)'
-                          : '2px solid transparent',
-                      background: 'var(--bg-surface)',
-                      color:
-                        activeTab === 'evac'
-                          ? 'var(--accent-evac)'
-                          : 'var(--text-secondary)',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Titik Evakuasi ({evacPoints.length})
+                    Ekspor CSV
                   </button>
                 </div>
+              )}
 
-                <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px' }}>
-                  {selectedVillage && (
-                    <div
-                      style={{
-                        marginBottom: '10px',
-                        padding: '8px 10px',
-                        borderRadius: '6px',
-                        background: '#EFF6FF',
-                        border: '1px solid #BFDBFE',
-                        fontSize: '12px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}
+              {analysis.villages.length === 0 ? (
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  {analysis.in_coverage_area
+                    ? 'Tidak ada desa dalam radius ini.'
+                    : 'Kejadian di luar cakupan data desa Jateng & DIY.'}
+                </p>
+              ) : (
+                <div className="result-list">
+                  {analysis.villages.map((v) => (
+                    <button
+                      key={v.kode}
+                      type="button"
+                      onClick={() => onSelectVillage(v)}
+                      className={`result-item ${
+                        selectedVillage?.kode === v.kode ? 'is-selected' : ''
+                      }`}
                     >
-                      <span>
-                        Titik evakuasi dari: <strong>{selectedVillage.name}</strong>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onSelectVillage(null)}
-                        style={{
-                          fontSize: '11px',
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--accent-primary)',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                        }}
-                      >
-                        Reset ke Kejadian
-                      </button>
-                    </div>
-                  )}
-
-                  {isAnalysisLoading ? (
-                    <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                      Memuat analisis wilayah...
-                    </div>
-                  ) : activeTab === 'villages' ? (
-                    villages.length === 0 ? (
-                      <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                        Tidak ada desa dalam radius {radiusKm} km.
+                      <div style={{ fontWeight: 600, fontSize: '12px' }}>
+                        {v.nama} ({v.distance_km} km)
                       </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {villages.map((v) => (
-                          <button
-                            key={v.id}
-                            type="button"
-                            onClick={() => {
-                              onSelectVillage(v);
-                              setActiveTab('evac');
-                            }}
-                            style={{
-                              textAlign: 'left',
-                              padding: '10px 12px',
-                              borderRadius: '6px',
-                              border: '1px solid var(--border-default)',
-                              background: 'var(--bg-surface)',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                            }}
-                          >
-                            <div>
-                              <div style={{ fontSize: '13px', fontWeight: 500 }}>
-                                {v.name}
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: '12px',
-                                  color: 'var(--text-secondary)',
-                                }}
-                              >
-                                Kec. {v.kecamatan}, {v.kabupaten}
-                              </div>
-                            </div>
-                            <span
-                              className="tabular-nums"
-                              style={{
-                                fontSize: '12px',
-                                fontWeight: 600,
-                                color: 'var(--accent-primary)',
-                              }}
-                            >
-                              {v.distance_km} km
-                            </span>
-                          </button>
-                        ))}
+                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                        {v.kecamatan}, {v.kabupaten}, {v.provinsi}
                       </div>
-                    )
-                  ) : evacPoints.length === 0 ? (
-                    <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                      Belum ada titik evakuasi tercatat di sekitar lokasi ini.
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {evacPoints.map((ev) => (
-                        <div
-                          key={ev.id}
-                          style={{
-                            padding: '10px 12px',
-                            borderRadius: '6px',
-                            border: '1px solid var(--border-default)',
-                            background: 'var(--bg-surface)',
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'flex-start',
-                              gap: '8px',
-                            }}
-                          >
-                            <span style={{ fontSize: '13px', fontWeight: 600 }}>
-                              {ev.name}
-                            </span>
-                            <span
-                              className="tabular-nums"
-                              style={{
-                                fontSize: '12px',
-                                fontWeight: 600,
-                                color: 'var(--accent-evac)',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {ev.distance_km} km
-                            </span>
-                          </div>
-                          <div
-                            style={{
-                              fontSize: '12px',
-                              color: 'var(--text-secondary)',
-                              marginTop: '2px',
-                            }}
-                          >
-                            {ev.type} &middot; {ev.source}
-                          </div>
-                          {ev.lokasi_perkiraan && (
-                            <span
-                              style={{
-                                display: 'inline-block',
-                                marginTop: '6px',
-                                fontSize: '11px',
-                                padding: '2px 8px',
-                                borderRadius: '9999px',
-                                background: '#FEF3C7',
-                                color: '#92400E',
-                                border: '1px solid #FDE68A',
-                              }}
-                            >
-                              Perkiraan lokasi, dari nama tempat
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {v.krb_label}
+                      </div>
+                    </button>
+                  ))}
                 </div>
-              </>
-            )}
-          </>
-        )}
-      </div>
+              )}
+            </div>
+          ) : (
+            <div className="result-list">
+              {analysis.evacuation_points.length === 0 ? (
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  Tidak ada titik evakuasi dalam radius ini.
+                </p>
+              ) : (
+                analysis.evacuation_points.map((ep: EvacuationPoint) => (
+                  <div key={ep.id} className="result-item">
+                    <div style={{ fontWeight: 600, fontSize: '12px' }}>
+                      {ep.nama} ({ep.distance_km} km)
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                      {ep.jenis} &middot; {ep.krb_label}
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      Sumber: {ep.sumber}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </aside>
   );
 }
-

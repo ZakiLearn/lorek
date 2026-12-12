@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   DisasterEvent,
   EvacuationPoint,
@@ -12,10 +12,12 @@ interface DisasterMapProps {
   villages: Village[];
   evacuationPoints: EvacuationPoint[];
   radiusKm: number;
-  isOfficialRadius: boolean;
   onSelectEvent: (ev: DisasterEvent) => void;
   onSelectVillage?: (v: Village) => void;
 }
+
+const PVMBG_WMS_URL =
+  'https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms';
 
 const JATENG_DIY_CENTER: [number, number] = [-7.55, 110.25];
 const JATENG_DIY_ZOOM = 9;
@@ -64,12 +66,17 @@ export function DisasterMap({
   villages,
   evacuationPoints,
   radiusKm,
-  isOfficialRadius,
   onSelectEvent,
   onSelectVillage,
 }: DisasterMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const [showKrbWms, setShowKrbWms] = useState(false);
+  const [showRekWms, setShowRekWms] = useState(false);
+  const wmsLayersRef = useRef<{
+    krb: L.TileLayer.WMS | null;
+    rek: L.TileLayer.WMS | null;
+  }>({ krb: null, rek: null });
   const layersRef = useRef<{
     radius: L.LayerGroup;
     villages: L.LayerGroup;
@@ -132,9 +139,10 @@ export function DisasterMap({
     groups.events.clearLayers();
 
     events.forEach((ev) => {
+      if (ev.lintang == null || ev.bujur == null) return;
       const isSelected = selectedEvent?.id === ev.id;
       if (ev.type === 'earthquake') {
-        const marker = L.circleMarker([ev.lat, ev.lon], {
+        const marker = L.circleMarker([ev.lintang, ev.bujur], {
           pane: 'eventsPane',
           radius: isSelected ? 10 : 8,
           fillColor: '#B91C1C',
@@ -145,15 +153,27 @@ export function DisasterMap({
         marker.bindTooltip(`${ev.title}`, { direction: 'top' });
         marker.on('click', () => onSelectEvent(ev));
         marker.addTo(groups.events);
-      } else {
-        const color = getVolcanoColor(ev.status_level);
-        const marker = L.marker([ev.lat, ev.lon], {
+      } else if (ev.type === 'volcano') {
+        const color = getVolcanoColor(ev.status_resmi);
+        const marker = L.marker([ev.lintang, ev.bujur], {
           pane: 'eventsPane',
           icon: createVolcanoIcon(color, isSelected),
         });
-        marker.bindTooltip(`${ev.title} (${ev.status_level ?? '-'})`, {
+        marker.bindTooltip(`${ev.title} (${ev.status_resmi ?? '-'})`, {
           direction: 'top',
         });
+        marker.on('click', () => onSelectEvent(ev));
+        marker.addTo(groups.events);
+      } else {
+        const marker = L.circleMarker([ev.lintang, ev.bujur], {
+          pane: 'eventsPane',
+          radius: isSelected ? 9 : 7,
+          fillColor: '#7C3AED',
+          color: isSelected ? '#1D4ED8' : '#FFFFFF',
+          weight: isSelected ? 3 : 2,
+          fillOpacity: 0.9,
+        });
+        marker.bindTooltip(`${ev.title}`, { direction: 'top' });
         marker.on('click', () => onSelectEvent(ev));
         marker.addTo(groups.events);
       }
@@ -170,14 +190,18 @@ export function DisasterMap({
     groups.villages.clearLayers();
     groups.evac.clearLayers();
 
-    if (selectedEvent) {
-      L.circle([selectedEvent.lat, selectedEvent.lon], {
+    if (
+      selectedEvent &&
+      selectedEvent.lintang != null &&
+      selectedEvent.bujur != null
+    ) {
+      L.circle([selectedEvent.lintang, selectedEvent.bujur], {
         pane: 'radiusPane',
         radius: radiusKm * 1000,
-        color: isOfficialRadius ? '#C2410C' : '#1D4ED8',
+        color: '#1D4ED8',
         weight: 2,
-        dashArray: isOfficialRadius ? undefined : '6 6',
-        fillColor: isOfficialRadius ? '#C2410C' : '#1D4ED8',
+        dashArray: '6 6',
+        fillColor: '#1D4ED8',
         fillOpacity: 0.08,
         interactive: false,
       }).addTo(groups.radius);
@@ -193,7 +217,7 @@ export function DisasterMap({
         fillOpacity: 0.85,
       });
       marker.bindTooltip(
-        `${v.name}, ${v.kecamatan} (${v.distance_km ?? '-'} km)`,
+        `${v.nama}, ${v.kecamatan} (${v.distance_km ?? '-'} km)`,
         { direction: 'top' }
       );
       if (onSelectVillage) {
@@ -203,17 +227,57 @@ export function DisasterMap({
     });
 
     evacuationPoints.forEach((ev) => {
-      const marker = L.marker([ev.lat, ev.lon], {
+      const marker = L.marker([ev.lintang, ev.bujur], {
         pane: 'evacPane',
         icon: createEvacIcon(),
       });
       marker.bindTooltip(
-        `${ev.name} (${ev.type}) — ${ev.distance_km ?? '-'} km`,
+        `${ev.nama} (${ev.jenis}) — ${ev.distance_km ?? '-'} km`,
         { direction: 'top' }
       );
       marker.addTo(groups.evac);
     });
-  }, [selectedEvent, villages, evacuationPoints, radiusKm, isOfficialRadius, onSelectVillage]);
+  }, [selectedEvent, villages, evacuationPoints, radiusKm, onSelectVillage]);
+
+  // Toggle PVMBG WMS Layers (default OFF)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (showKrbWms) {
+      if (!wmsLayersRef.current.krb) {
+        wmsLayersRef.current.krb = L.tileLayer.wms(PVMBG_WMS_URL, {
+          layers: 'pmbgi:KRB_GA_2023_KSP',
+          format: 'image/png',
+          transparent: true,
+          version: '1.1.1',
+          tiled: true,
+          opacity: 0.65,
+          attribution: 'PVMBG, Badan Geologi',
+        } as L.WMSOptions);
+      }
+      wmsLayersRef.current.krb.addTo(map);
+    } else if (wmsLayersRef.current.krb) {
+      map.removeLayer(wmsLayersRef.current.krb);
+    }
+
+    if (showRekWms) {
+      if (!wmsLayersRef.current.rek) {
+        wmsLayersRef.current.rek = L.tileLayer.wms(PVMBG_WMS_URL, {
+          layers: 'pmbgi:ga_rek',
+          format: 'image/png',
+          transparent: true,
+          version: '1.1.1',
+          tiled: true,
+          opacity: 0.65,
+          attribution: 'PVMBG, Badan Geologi',
+        } as L.WMSOptions);
+      }
+      wmsLayersRef.current.rek.addTo(map);
+    } else if (wmsLayersRef.current.rek) {
+      map.removeLayer(wmsLayersRef.current.rek);
+    }
+  }, [showKrbWms, showRekWms]);
 
   const flyTo = (center: [number, number], zoom: number) => {
     mapRef.current?.setView(center, zoom, { animate: true });
@@ -227,7 +291,7 @@ export function DisasterMap({
         aria-label="Peta interaktif kejadian kebencanaan dan titik evakuasi"
       />
 
-      {/* Kontrol Reset View */}
+      {/* Kontrol Reset View & Toggle Layer WMS PVMBG */}
       <div
         style={{
           position: 'absolute',
@@ -235,43 +299,82 @@ export function DisasterMap({
           right: '12px',
           zIndex: 500,
           display: 'flex',
-          gap: '6px',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '8px',
         }}
       >
-        <button
-          type="button"
-          onClick={() => flyTo(JATENG_DIY_CENTER, JATENG_DIY_ZOOM)}
+        <div style={{ display: 'flex', gap: '6px' }}>
+          <button
+            type="button"
+            onClick={() => flyTo(JATENG_DIY_CENTER, JATENG_DIY_ZOOM)}
+            style={{
+              padding: '6px 10px',
+              fontSize: '12px',
+              fontWeight: 500,
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: '6px',
+              boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+              cursor: 'pointer',
+            }}
+          >
+            Jateng &amp; DIY
+          </button>
+          <button
+            type="button"
+            onClick={() => flyTo(INDONESIA_CENTER, INDONESIA_ZOOM)}
+            style={{
+              padding: '6px 10px',
+              fontSize: '12px',
+              fontWeight: 500,
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: '6px',
+              boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+              cursor: 'pointer',
+            }}
+          >
+            Se-Indonesia
+          </button>
+        </div>
+
+        <div
           style={{
-            padding: '6px 10px',
-            fontSize: '12px',
-            fontWeight: 500,
             background: 'var(--bg-surface)',
+            border: '1px solid var(--border-default)',
+            borderRadius: '8px',
+            padding: '8px 10px',
+            fontSize: '11px',
             color: 'var(--text-primary)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: '6px',
             boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
-            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
           }}
         >
-          Jateng &amp; DIY
-        </button>
-        <button
-          type="button"
-          onClick={() => flyTo(INDONESIA_CENTER, INDONESIA_ZOOM)}
-          style={{
-            padding: '6px 10px',
-            fontSize: '12px',
-            fontWeight: 500,
-            background: 'var(--bg-surface)',
-            color: 'var(--text-primary)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: '6px',
-            boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
-            cursor: 'pointer',
-          }}
-        >
-          Se-Indonesia
-        </button>
+          <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+            Layer Peta PVMBG
+          </span>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={showKrbWms}
+              onChange={(e) => setShowKrbWms(e.target.checked)}
+            />
+            <span>KRB Gunungapi (WMS)</span>
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={showRekWms}
+              onChange={(e) => setShowRekWms(e.target.checked)}
+            />
+            <span>Zona Rekomendasi (WMS)</span>
+          </label>
+        </div>
       </div>
 
       {/* Legenda Ringkas */}
