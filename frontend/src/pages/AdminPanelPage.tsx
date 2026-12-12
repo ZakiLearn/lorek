@@ -49,23 +49,34 @@ const JENIS_LABEL: Record<EvacuationJenis, string> = {
 const MODAL_BACKDROP_STYLE: React.CSSProperties = {
   position: 'fixed',
   inset: 0,
-  backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  backgroundColor: 'rgba(15, 23, 42, 0.55)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: '16px',
+  padding: '12px',
   zIndex: 1000,
 };
 
 const MODAL_CARD_STYLE: React.CSSProperties = {
   width: '100%',
   maxWidth: '520px',
-  backgroundColor: '#ffffff',
+  backgroundColor: 'var(--bg-dropdown, #ffffff)',
+  color: 'var(--text-primary, #111827)',
+  border: '1px solid var(--border-color, #e5e7eb)',
   borderRadius: '10px',
-  padding: '20px',
-  boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)',
-  maxHeight: '90vh',
+  padding: '16px',
+  boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+  maxHeight: '85dvh',
   overflowY: 'auto',
+};
+
+const INPUT_STYLE: React.CSSProperties = {
+  padding: '8px 10px',
+  borderRadius: '6px',
+  border: '1px solid var(--border-color, #d1d5db)',
+  backgroundColor: 'var(--bg-main, #ffffff)',
+  color: 'var(--text-primary, #111827)',
+  fontSize: '13px',
 };
 
 export function AdminPanelPage() {
@@ -640,16 +651,16 @@ export function AdminPanelPage() {
                     key={pt.id}
                     onClick={() => setDetailPoint(pt)}
                     style={{
-                      borderBottom: '1px solid #f3f4f6',
+                      borderBottom: '1px solid var(--border-color, #f3f4f6)',
                       cursor: 'pointer',
                       backgroundColor:
                         detailPoint?.id === pt.id
-                          ? '#f0f9ff'
+                          ? 'var(--bg-active, #f0f9ff)'
                           : selectedIds.has(pt.id)
-                            ? '#eff6ff'
+                            ? 'var(--bg-hover, #eff6ff)'
                             : idx % 2 === 1
-                              ? '#f8fafc'
-                              : '#ffffff',
+                              ? 'var(--bg-surface, #f8fafc)'
+                              : 'var(--bg-main, #ffffff)',
                     }}
                   >
                     <td
@@ -1014,9 +1025,10 @@ export function AdminPanelPage() {
               width: '400px',
               maxWidth: '100vw',
               height: '100%',
-              backgroundColor: '#ffffff',
-              color: '#111827',
-              boxShadow: '-8px 0 24px rgba(0, 0, 0, 0.12)',
+              backgroundColor: 'var(--bg-dropdown, #ffffff)',
+              color: 'var(--text-primary, #111827)',
+              borderLeft: '1px solid var(--border-color, #e5e7eb)',
+              boxShadow: '-8px 0 24px rgba(0, 0, 0, 0.18)',
               display: 'flex',
               flexDirection: 'column',
             }}
@@ -1025,7 +1037,7 @@ export function AdminPanelPage() {
             <div
               style={{
                 padding: '18px 20px',
-                borderBottom: '1px solid #e5e7eb',
+                borderBottom: '1px solid var(--border-color, #e5e7eb)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
@@ -1039,7 +1051,7 @@ export function AdminPanelPage() {
                     fontSize: '16px',
                     fontWeight: 600,
                     margin: '0 0 6px',
-                    color: '#111827',
+                    color: 'var(--text-primary, #111827)',
                   }}
                 >
                   {detailPoint.nama}
@@ -1295,7 +1307,7 @@ export function AdminPanelPage() {
                 </select>
               </label>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
                   <span style={{ fontWeight: 500 }}>Lintang</span>
                   <input
@@ -1305,7 +1317,7 @@ export function AdminPanelPage() {
                     placeholder="-7.5400"
                     value={form.lintang}
                     onChange={(e) => setForm({ ...form, lintang: e.target.value })}
-                    style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
+                    style={INPUT_STYLE}
                   />
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
@@ -1317,7 +1329,7 @@ export function AdminPanelPage() {
                     placeholder="110.4400"
                     value={form.bujur}
                     onChange={(e) => setForm({ ...form, bujur: e.target.value })}
-                    style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
+                    style={INPUT_STYLE}
                   />
                 </label>
               </div>
@@ -1333,7 +1345,7 @@ export function AdminPanelPage() {
                 />
               </label>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
                   <span style={{ fontWeight: 500 }}>Kapasitas (opsional)</span>
                   <input
@@ -1342,7 +1354,7 @@ export function AdminPanelPage() {
                     placeholder="0"
                     value={form.kapasitas}
                     onChange={(e) => setForm({ ...form, kapasitas: e.target.value })}
-                    style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
+                    style={INPUT_STYLE}
                   />
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
@@ -1352,7 +1364,7 @@ export function AdminPanelPage() {
                     required
                     value={form.sumber}
                     onChange={(e) => setForm({ ...form, sumber: e.target.value })}
-                    style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
+                    style={INPUT_STYLE}
                   />
                 </label>
               </div>

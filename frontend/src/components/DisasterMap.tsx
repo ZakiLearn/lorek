@@ -73,6 +73,9 @@ export function DisasterMap({
   const mapRef = useRef<L.Map | null>(null);
   const [showKrbWms, setShowKrbWms] = useState(false);
   const [showRekWms, setShowRekWms] = useState(false);
+  const [layerMenuOpen, setLayerMenuOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth > 768
+  );
   const wmsLayersRef = useRef<{
     krb: L.TileLayer.WMS | null;
     rek: L.TileLayer.WMS | null;
@@ -123,8 +126,10 @@ export function DisasterMap({
 
     const handleResize = () => map.invalidateSize();
     window.addEventListener('resize', handleResize);
+    const resizeTimer = window.setTimeout(() => map.invalidateSize(), 150);
 
     return () => {
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
       map.remove();
       mapRef.current = null;
@@ -287,7 +292,7 @@ export function DisasterMap({
     <div className="map-container-wrap">
       <div
         ref={containerRef}
-        style={{ width: '100%', height: '100%' }}
+        style={{ width: '100%', height: '100%', minHeight: '320px' }}
         aria-label="Peta interaktif kejadian kebencanaan dan titik evakuasi"
       />
 
@@ -346,7 +351,7 @@ export function DisasterMap({
             background: 'var(--bg-surface)',
             border: '1px solid var(--border-default)',
             borderRadius: '8px',
-            padding: '8px 10px',
+            padding: '6px 10px',
             fontSize: '11px',
             color: 'var(--text-primary)',
             boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
@@ -355,25 +360,46 @@ export function DisasterMap({
             gap: '6px',
           }}
         >
-          <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
-            Layer Peta PVMBG
-          </span>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={showKrbWms}
-              onChange={(e) => setShowKrbWms(e.target.checked)}
-            />
-            <span>KRB Gunungapi (WMS)</span>
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={showRekWms}
-              onChange={(e) => setShowRekWms(e.target.checked)}
-            />
-            <span>Zona Rekomendasi (WMS)</span>
-          </label>
+          <button
+            type="button"
+            onClick={() => setLayerMenuOpen((prev) => !prev)}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              fontSize: '11px',
+              fontWeight: 600,
+              color: 'var(--text-secondary)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '6px',
+            }}
+          >
+            <span>Layer PVMBG</span>
+            <span>{layerMenuOpen ? '▴' : '▾'}</span>
+          </button>
+          {layerMenuOpen && (
+            <>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={showKrbWms}
+                  onChange={(e) => setShowKrbWms(e.target.checked)}
+                />
+                <span>KRB Gunungapi (WMS)</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={showRekWms}
+                  onChange={(e) => setShowRekWms(e.target.checked)}
+                />
+                <span>Zona Rekomendasi (WMS)</span>
+              </label>
+            </>
+          )}
         </div>
       </div>
 
@@ -381,19 +407,19 @@ export function DisasterMap({
       <div
         style={{
           position: 'absolute',
-          bottom: '16px',
-          left: '12px',
+          bottom: '10px',
+          left: '10px',
           zIndex: 500,
           background: 'var(--bg-surface)',
           border: '1px solid var(--border-default)',
           borderRadius: '8px',
-          padding: '8px 12px',
-          fontSize: '11px',
+          padding: '5px 10px',
+          fontSize: '10.5px',
           color: 'var(--text-secondary)',
           boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
           display: 'flex',
           flexWrap: 'wrap',
-          gap: '12px',
+          gap: '8px',
         }}
       >
         <span>&#9679; Gempa Bumi</span>
