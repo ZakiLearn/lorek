@@ -434,7 +434,14 @@ export function AdminPanelPage() {
               gap: '12px',
             }}
           >
-            <h1 style={{ fontSize: '18px', fontWeight: 600, margin: 0 }}>
+            <h1
+              style={{
+                fontSize: '18px',
+                fontWeight: 600,
+                margin: 0,
+                color: 'var(--text-primary, #111827)',
+              }}
+            >
               Daftar Titik Evakuasi ({filteredPoints.length}
               {filteredPoints.length !== points.length
                 ? ` dari ${points.length}`
@@ -1006,6 +1013,7 @@ export function AdminPanelPage() {
               maxWidth: '100vw',
               height: '100%',
               backgroundColor: '#ffffff',
+              color: '#111827',
               boxShadow: '-8px 0 24px rgba(0, 0, 0, 0.12)',
               display: 'flex',
               flexDirection: 'column',
@@ -1025,7 +1033,12 @@ export function AdminPanelPage() {
               <div>
                 <h2
                   id="detail-drawer-title"
-                  style={{ fontSize: '16px', fontWeight: 600, margin: '0 0 6px' }}
+                  style={{
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    margin: '0 0 6px',
+                    color: '#111827',
+                  }}
                 >
                   {detailPoint.nama}
                 </h2>
@@ -1148,26 +1161,18 @@ export function AdminPanelPage() {
                 <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
                   Kode Desa
                 </div>
-                {detailPoint.desa_kode ? (
-                  <div>{detailPoint.desa_kode}</div>
-                ) : (
-                  <div style={{ color: '#9ca3af', fontStyle: 'italic' }}>
-                    Route backend belum dibuat
-                  </div>
-                )}
+                <div>{detailPoint.desa_kode || '-'}</div>
               </div>
 
               <div>
                 <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
                   Terakhir Diperbarui
                 </div>
-                {detailPoint.updated_at ? (
-                  <div>{detailPoint.updated_at}</div>
-                ) : (
-                  <div style={{ color: '#9ca3af', fontStyle: 'italic' }}>
-                    Route backend belum dibuat
-                  </div>
-                )}
+                <div>
+                  {detailPoint.updated_at
+                    ? new Date(detailPoint.updated_at).toLocaleString('id-ID')
+                    : '-'}
+                </div>
               </div>
             </div>
 
