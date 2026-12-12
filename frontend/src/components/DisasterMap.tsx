@@ -200,6 +200,11 @@ export function DisasterMap({
       selectedEvent.lintang != null &&
       selectedEvent.bujur != null
     ) {
+      map.setView(
+        [selectedEvent.lintang, selectedEvent.bujur],
+        Math.max(map.getZoom(), 10),
+        { animate: true }
+      );
       L.circle([selectedEvent.lintang, selectedEvent.bujur], {
         pane: 'radiusPane',
         radius: radiusKm * 1000,
