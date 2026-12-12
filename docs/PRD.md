@@ -50,7 +50,7 @@ Produk ini termasuk ruang lingkup "sistem pendukung pengambilan keputusan dalam 
 
 | Area | MVP (10–13 Des) | Lanjutan (setelah lomba) |
 |---|---|---|
-| Data MAGMA | Gempa bumi (`/api/v2/earthquake-tsunami`, dengan flag `berpotensi_tsunami`); gunung api (status `volcano/list` + `status-date`, VAR, VEN, VONA); gerakan tanah (`/api/v2/ground-movement`, null-coord di daftar); level KRB statis (`/api/public/geohazard/my-location` via `scripts/`) | Overlay WMS KRB jika nama layer resmi sudah tersedia; CAP parser lanjutan |
+| Data MAGMA | Gempa bumi (`/api/v2/earthquake-tsunami`, dengan flag `berpotensi_tsunami`); gunung api (status `volcano/list` + `status-date`, VAR, VEN, VONA); gerakan tanah (`/api/v2/ground-movement`, null-coord di daftar); level KRB statis (`/api/public/geohazard/my-location` via `scripts/`); **overlay WMS peta warna PVMBG** (`pmbgi:KRB_GA_2023_KSP` & `pmbgi:ga_rek`, publik langsung dari Leaflet, default OFF) | Layer WMS tambahan (`zkgt_indonesia`, `krb_gempa_bumi_indonesia`, `krb_tsunami_indonesia`, `prakiraan_*`); CAP parser lanjutan |
 | Wilayah desa & titik evakuasi | **Jawa Tengah + DIY** (sisi Merapi: Sleman dan sekitarnya). Desa DIY juga dari OSM `admin_level=7` | Jawa dan seluruh Indonesia |
 | Peta kejadian | Kejadian MAGMA **se-Indonesia**. Analisis desa dan titik evakuasi hanya untuk Jateng + DIY; untuk kejadian di luar wilayah itu, kejadian tetap ditampilkan dengan catatan "Data desa belum tersedia untuk wilayah ini" | – |
 | Notifikasi | Tidak ada | Notifikasi perubahan status/kejadian baru (harus open source, KTK §10.5) |
@@ -500,6 +500,6 @@ Keputusan tim (tidak perlu ditanyakan lagi): nama LOREK dan repo `lorek`; wilaya
 3. **Format pengumpulan** (tautan repo, unggah berkas, durasi video): menunggu info panitia.
 4. **Platform hosting:** Apakah memakai Vercel (frontend + function serverless) dan Neon (PostgreSQL, hanya DB) sebagai platform hosting sesuai aturan layanan runtime proprietary (KTK §10)? Kode LOREK portabel dan bisa di-deploy di host lain.
 5. **Dokumen resmi BPBD:** Apakah tim boleh memakai dokumen resmi BPBD/peraturan daerah (rencana kontinjensi, Perbup/Pergub) sebagai sumber data titik evakuasi dengan mencantumkan atribusi per titik (§9.1.3a)?
-6. **Nama layer WMS KRB:** Apa nama lengkap layer WMS KRB yang diberikan lewat kanal resmi panitia untuk endpoint `/api/public/geohazard/map-layer/wms`?
+6. ~~**Nama layer WMS KRB:**~~ *(Terjawab panitia 11 Des 2026: workspace `pmbgi` menyediakan `pmbgi:KRB_GA_2023_KSP`, `pmbgi:ga_rek`, `pmbgi:zkgt_indonesia`, `pmbgi:krb_gempa_bumi_indonesia`, `pmbgi:krb_tsunami_indonesia`, `pmbgi:peta_potensi_tsunami_indonesia`, dan `pmbgi:prakiraan_{year}_{month}` — publik tanpa token, dipanggil langsung dari Leaflet).*
 7. **Arti `area.polygon` dan `area.circle` di CAP:** Apa makna dan satuan nilai pada `area.polygon` (CAP VEN) serta `area.circle` (CAP VONA)?
 8. **Perbedaan `X-RateLimit-Limit`:** Mengapa contoh header di `geohazard-dashboard/statistics` menunjukkan `X-RateLimit-Limit: 90` sedangkan dokumentasi teks menyebut batas `60` permintaan/menit?

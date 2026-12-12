@@ -30,8 +30,8 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
   - [x] Setup database **Neon PostgreSQL** (hanya DB) dan buat 5 tabel: `villages` (termasuk `krb_level`, `krb_gunung`), `evacuation_points` (termasuk `krb_level`, `krb_gunung`), `users`, `magma_cache`, `magma_token`.
   - [x] Implementasi `GET /api/v1/health`.
 - **Frontend (Abyan):**
-  - [ ] Buat kerangka `/frontend` (React + Vite + Leaflet langsung, tanpa `react-leaflet`).
-  - [ ] Siapkan layout responsif (posko desktop & ponsel relawan) lengkap dengan footer/banner wajib: *"MAGMA Indonesia, PVMBG"*, *"© OpenStreetMap contributors"*, dan *"Aplikasi ini bukan kanal peringatan resmi PVMBG"*.
+  - [x] Buat kerangka `/frontend` (React + Vite + Leaflet langsung, tanpa `react-leaflet`).
+  - [x] Siapkan layout responsif (posko desktop & ponsel relawan) lengkap dengan footer/banner wajib: *"MAGMA Indonesia, PVMBG"*, *"© OpenStreetMap contributors"*, dan *"Aplikasi ini bukan kanal peringatan resmi PVMBG"*.
 - *Target Phase A:* `/api/v1/health` mengembalikan `db_connected: true` dan halaman awal `/frontend` jalan di lokal.
 
 #### Phase B — Data OSM Jateng+DIY, Adapter Mock & Peta Kejadian
@@ -43,8 +43,8 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 - **Frontend (Abyan):**
   - [ ] Tampilkan peta Leaflet se-Indonesia dengan marker gempa bumi (`berpotensi_tsunami`), gunung api (status, VAR, VEN, VONA), serta gerakan tanah berkoordinat (gerakan tanah dengan koordinat `null` ditampilkan di daftar saja), tanpa logo PVMBG/ESDM.
   - [ ] Implementasi klik kejadian → tampilkan lingkaran radius bantu (`5`, `10`, `15`, `20` km berlabel *"Radius analisis pengguna, bukan radius rekomendasi resmi PVMBG"*), tampilkan teks rekomendasi resmi PVMBG apa adanya + tanggal laporan (beserta catatan sektoral Merapi), dan panggil `/api/v1/analysis/nearby`.
-  - [ ] Tampilkan catatan *"Data desa belum tersedia untuk wilayah ini"* untuk kejadian di luar Jateng + DIY.
-  - [ ] Pastikan frontend **tidak melakukan polling `< 3` detik** (pakai interval `≥ 60` detik atau muat ulang manual).
+  - [x] Tampilkan catatan *"Data desa belum tersedia untuk wilayah ini"* untuk kejadian di luar Jateng + DIY.
+  - [x] Pastikan frontend **tidak melakukan polling `< 3` detik** (pakai interval `≥ 60` detik atau muat ulang manual).
 - *Target Phase B:* Klik kejadian di peta mock langsung menampilkan daftar desa dan titik evakuasi terdekat `< 1 detik` di lokal.
 
 #### Phase C — Adapter Live MAGMA, Panel Lengkap & Sync Hari 1
@@ -68,7 +68,7 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 - **Frontend (Abyan):**
   - [ ] Tambahkan tombol **ekspor daftar desa sebagai CSV** di panel daftar desa.
   - [ ] Tampilkan label KRB netral (*"Berada di KRB 1/2/3 Gunung X"* atau *"Di luar KRB gunung api"*) beserta atribusi *"Sumber KRB: Badan Geologi/PVMBG via API MAGMA"*.
-  - [ ] Tambahkan indikator kesegaran data (`is_stale`: *"Data tersimpan per [waktu], bukan data terkini"*), toggle layer peta, serta atribusi `"Geocoding © OpenStreetMap contributors (ODbL), via Nominatim"`.
+  - [ ] Tambahkan indikator kesegaran data (`is_stale`: *"Data tersimpan per [waktu], bukan data terkini"*), toggle layer peta (termasuk overlay WMS resmi PVMBG **`pmbgi:KRB_GA_2023_KSP`** & **`pmbgi:ga_rek`** langsung via `L.tileLayer.wms`, **default OFF** + opsional `GetLegendGraphic`), serta atribusi `"Geocoding © OpenStreetMap contributors (ODbL), via Nominatim"`.
 - *Target Phase D:* Data BPBD terverifikasi sudah masuk Neon dan fitur publik (peta, radius, desa, ekspor CSV, titik evakuasi) selesai 100%.
 
 #### Phase E — Autentikasi Admin & CRUD Titik Evakuasi
@@ -76,7 +76,7 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
   - [x] Implementasi login admin `fastapi-users` (`POST /api/v1/auth/jwt/login` + rate limit) dan buat akun admin awal (`scripts/create_admin.py`).
   - [x] Implementasi `POST/PATCH/DELETE /api/v1/admin/evacuation-points` dengan validasi Pydantic (`nama` ≤ 200 char, rentang lat/lon, `sumber` wajib) serta header keamanan (CORS, `X-Content-Type-Options`, `X-Frame-Options`).
 - **Frontend (Abyan):**
-  - [ ] Bangun halaman **Admin Login** dan **Admin CRUD Titik Evakuasi** (daftar, tambah, ubah, hapus, termasuk klik peta/input koordinat untuk mengisi titik BPBD berstatus `tidak ketemu` + opsional tombol *"cari alamat"* Nominatim).
+  - [x] Bangun halaman **Admin Login** dan **Admin CRUD Titik Evakuasi** (daftar, tambah, ubah, hapus, termasuk input koordinat). *(Lihat catatan review & perbaikan frontend di [FRONTEND_FIXES.md](FRONTEND_FIXES.md).)*
 - *Target Phase E:* Admin bisa login dan CRUD titik evakuasi, dan perubahan langsung tampil di peta utama.
 
 #### Phase F — Deploy Vercel HTTPS & Feature Freeze
