@@ -949,14 +949,19 @@ export function AdminPanelPage() {
           >
             <h2
               id="bulk-delete-modal-title"
-              style={{ fontSize: '16px', fontWeight: 600, margin: '0 0 8px' }}
+              style={{
+                fontSize: '16px',
+                fontWeight: 600,
+                margin: '0 0 8px',
+                color: 'var(--text-primary, #111827)',
+              }}
             >
               Konfirmasi Hapus Massal
             </h2>
             <p
               style={{
                 fontSize: '13px',
-                color: '#374151',
+                color: 'var(--text-secondary, #374151)',
                 margin: '0 0 18px',
                 lineHeight: 1.5,
               }}
@@ -1255,7 +1260,12 @@ export function AdminPanelPage() {
             >
               <h2
                 id="form-modal-title"
-                style={{ fontSize: '16px', fontWeight: 600, margin: 0 }}
+                style={{
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  margin: 0,
+                  color: 'var(--text-primary, #111827)',
+                }}
               >
                 {editingId ? 'Ubah Titik Evakuasi' : 'Tambah Titik Evakuasi'}
               </h2>
@@ -1445,14 +1455,19 @@ export function AdminPanelPage() {
           >
             <h2
               id="delete-modal-title"
-              style={{ fontSize: '16px', fontWeight: 600, margin: '0 0 8px' }}
+              style={{
+                fontSize: '16px',
+                fontWeight: 600,
+                margin: '0 0 8px',
+                color: 'var(--text-primary, #111827)',
+              }}
             >
               Konfirmasi Hapus
             </h2>
             <p
               style={{
                 fontSize: '13px',
-                color: '#374151',
+                color: 'var(--text-secondary, #374151)',
                 margin: '0 0 18px',
                 lineHeight: 1.5,
               }}
