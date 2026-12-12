@@ -635,7 +635,7 @@ export function AdminPanelPage() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedPoints.map((pt) => (
+                {paginatedPoints.map((pt, idx) => (
                   <tr
                     key={pt.id}
                     onClick={() => setDetailPoint(pt)}
@@ -647,7 +647,9 @@ export function AdminPanelPage() {
                           ? '#f0f9ff'
                           : selectedIds.has(pt.id)
                             ? '#eff6ff'
-                            : undefined,
+                            : idx % 2 === 1
+                              ? '#f8fafc'
+                              : '#ffffff',
                     }}
                   >
                     <td
