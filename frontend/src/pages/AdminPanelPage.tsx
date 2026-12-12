@@ -518,169 +518,102 @@ export function AdminPanelPage() {
           </div>
         </div>
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '10px 12px',
-            marginBottom: '16px',
-            borderRadius: '6px',
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
-            fontSize: '13px',
-          }}
-        >
-          {error}
-        </div>
-      )}
-
-      {notice && (
-        <div
-          role="status"
-          style={{
-            padding: '10px 12px',
-            marginBottom: '16px',
-            borderRadius: '6px',
-            backgroundColor: '#ecfdf5',
-            border: '1px solid #a7f3d0',
-            color: '#065f46',
-            fontSize: '13px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <span>{notice}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
+        {error && (
+          <div
+            role="alert"
             style={{
-              background: 'none',
-              border: 'none',
-              color: '#065f46',
-              cursor: 'pointer',
-              fontSize: '14px',
-              fontWeight: 600,
+              padding: '10px 12px',
+              marginBottom: '16px',
+              borderRadius: '6px',
+              backgroundColor: '#fef2f2',
+              border: '1px solid #fecaca',
+              color: '#991b1b',
+              fontSize: '13px',
             }}
           >
-            &times;
-          </button>
-        </div>
-      )}
+            {error}
+          </div>
+        )}
 
-      <section>
-
-        {isLoading ? (
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Memuat data...
-          </p>
-        ) : filteredPoints.length === 0 ? (
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-            {points.length === 0
-              ? 'Belum ada titik evakuasi.'
-              : 'Tidak ada titik evakuasi yang cocok dengan pencarian.'}
-          </p>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table
+        {notice && (
+          <div
+            role="status"
+            style={{
+              padding: '10px 12px',
+              marginBottom: '16px',
+              borderRadius: '6px',
+              backgroundColor: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              color: '#065f46',
+              fontSize: '13px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <span>{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
               style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                fontSize: '13px',
+                background: 'none',
+                border: 'none',
+                color: '#065f46',
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: 600,
               }}
             >
-              <thead>
-                <tr
-                  style={{
-                    borderBottom: '1px solid #e5e7eb',
-                    textAlign: 'left',
-                  }}
-                >
-                  <th
-                    onClick={toggleSelectPage}
-                    style={{
-                      padding: 0,
-                      width: '44px',
-                      height: '44px',
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                    }}
-                    title="Pilih semua di halaman ini"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={allPageSelected}
-                      onChange={toggleSelectPage}
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label="Pilih semua di halaman ini"
-                      style={{
-                        width: '16px',
-                        height: '16px',
-                        cursor: 'pointer',
-                        verticalAlign: 'middle',
-                      }}
-                    />
-                  </th>
-                  <th
-                    onClick={() => handleSort('nama')}
-                    style={{ padding: '8px', cursor: 'pointer', userSelect: 'none' }}
-                  >
-                    Lokasi {sortBy === 'nama' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
-                  </th>
-                  <th
-                    onClick={() => handleSort('jenis')}
-                    style={{ padding: '8px', cursor: 'pointer', userSelect: 'none' }}
-                  >
-                    Jenis {sortBy === 'jenis' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
-                  </th>
-                  <th style={{ padding: '8px' }}>Zona KRB</th>
-                  <th style={{ padding: '8px', textAlign: 'right' }}>Kapasitas</th>
-                  <th style={{ padding: '8px' }}>Koordinat</th>
-                  <th
-                    onClick={() => handleSort('sumber')}
-                    style={{ padding: '8px', cursor: 'pointer', userSelect: 'none' }}
-                  >
-                    Sumber {sortBy === 'sumber' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedPoints.map((pt, idx) => (
+              &times;
+            </button>
+          </div>
+        )}
+
+        <section>
+
+          {isLoading ? (
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+              Memuat data...
+            </p>
+          ) : filteredPoints.length === 0 ? (
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+              {points.length === 0
+                ? 'Belum ada titik evakuasi.'
+                : 'Tidak ada titik evakuasi yang cocok dengan pencarian.'}
+            </p>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table
+                style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  fontSize: '13px',
+                }}
+              >
+                <thead>
                   <tr
-                    key={pt.id}
-                    onClick={() => setDetailPoint(pt)}
                     style={{
-                      borderBottom: '1px solid var(--border-color, #f3f4f6)',
-                      cursor: 'pointer',
-                      backgroundColor:
-                        detailPoint?.id === pt.id
-                          ? 'var(--bg-active, #f0f9ff)'
-                          : selectedIds.has(pt.id)
-                            ? 'var(--bg-hover, #eff6ff)'
-                            : idx % 2 === 1
-                              ? 'var(--bg-surface, #f8fafc)'
-                              : 'var(--bg-main, #ffffff)',
+                      borderBottom: '1px solid #e5e7eb',
+                      textAlign: 'left',
                     }}
                   >
-                    <td
+                    <th
+                      onClick={toggleSelectPage}
                       style={{
                         padding: 0,
                         width: '44px',
+                        height: '44px',
                         textAlign: 'center',
                         cursor: 'pointer',
                       }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleSelectRow(pt.id);
-                      }}
+                      title="Pilih semua di halaman ini"
                     >
                       <input
                         type="checkbox"
-                        checked={selectedIds.has(pt.id)}
-                        onChange={() => toggleSelectRow(pt.id)}
+                        checked={allPageSelected}
+                        onChange={toggleSelectPage}
                         onClick={(e) => e.stopPropagation()}
-                        aria-label={`Pilih ${pt.nama}`}
+                        aria-label="Pilih semua di halaman ini"
                         style={{
                           width: '16px',
                           height: '16px',
@@ -688,720 +621,360 @@ export function AdminPanelPage() {
                           verticalAlign: 'middle',
                         }}
                       />
-                    </td>
-                    <td style={{ padding: '8px', maxWidth: '240px' }}>
-                      <div style={{ fontWeight: 500 }}>{pt.nama}</div>
-                      {pt.alamat && (
-                        <div
-                          style={{
-                            fontSize: '12px',
-                            color: '#6b7280',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {pt.alamat}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
-                      <span
+                    </th>
+                    <th
+                      onClick={() => handleSort('nama')}
+                      style={{ padding: '8px', cursor: 'pointer', userSelect: 'none' }}
+                    >
+                      Lokasi {sortBy === 'nama' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th
+                      onClick={() => handleSort('jenis')}
+                      style={{ padding: '8px', cursor: 'pointer', userSelect: 'none' }}
+                    >
+                      Jenis {sortBy === 'jenis' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                    <th style={{ padding: '8px' }}>Zona KRB</th>
+                    <th style={{ padding: '8px', textAlign: 'right' }}>Kapasitas</th>
+                    <th style={{ padding: '8px' }}>Koordinat</th>
+                    <th
+                      onClick={() => handleSort('sumber')}
+                      style={{ padding: '8px', cursor: 'pointer', userSelect: 'none' }}
+                    >
+                      Sumber {sortBy === 'sumber' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedPoints.map((pt, idx) => (
+                    <tr
+                      key={pt.id}
+                      onClick={() => setDetailPoint(pt)}
+                      style={{
+                        borderBottom: '1px solid var(--border-color, #f3f4f6)',
+                        cursor: 'pointer',
+                        backgroundColor:
+                          detailPoint?.id === pt.id
+                            ? 'var(--bg-active, #f0f9ff)'
+                            : selectedIds.has(pt.id)
+                              ? 'var(--bg-hover, #eff6ff)'
+                              : idx % 2 === 1
+                                ? 'var(--bg-surface, #f8fafc)'
+                                : 'var(--bg-main, #ffffff)',
+                      }}
+                    >
+                      <td
                         style={{
-                          display: 'inline-block',
-                          padding: '2px 8px',
-                          borderRadius: '999px',
-                          backgroundColor: '#f3f4f6',
-                          color: '#374151',
-                          fontSize: '12px',
+                          padding: 0,
+                          width: '44px',
+                          textAlign: 'center',
+                          cursor: 'pointer',
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleSelectRow(pt.id);
                         }}
                       >
-                        {JENIS_LABEL[pt.jenis] ?? pt.jenis}
-                      </span>
-                    </td>
-                    <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
-                      {pt.krb_level != null ? (
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(pt.id)}
+                          onChange={() => toggleSelectRow(pt.id)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Pilih ${pt.nama}`}
+                          style={{
+                            width: '16px',
+                            height: '16px',
+                            cursor: 'pointer',
+                            verticalAlign: 'middle',
+                          }}
+                        />
+                      </td>
+                      <td style={{ padding: '8px', maxWidth: '240px' }}>
+                        <div style={{ fontWeight: 500 }}>{pt.nama}</div>
+                        {pt.alamat && (
+                          <div
+                            style={{
+                              fontSize: '12px',
+                              color: '#6b7280',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {pt.alamat}
+                          </div>
+                        )}
+                      </td>
+                      <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
                         <span
                           style={{
                             display: 'inline-block',
                             padding: '2px 8px',
                             borderRadius: '999px',
-                            backgroundColor: '#fef3c7',
-                            color: '#92400e',
+                            backgroundColor: '#f3f4f6',
+                            color: '#374151',
                             fontSize: '12px',
                           }}
                         >
-                          {pt.krb_label}
+                          {JENIS_LABEL[pt.jenis] ?? pt.jenis}
                         </span>
-                      ) : (
-                        <span style={{ color: '#9ca3af' }}>-</span>
-                      )}
-                    </td>
-                    <td
-                      style={{
-                        padding: '8px',
-                        textAlign: 'right',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {pt.kapasitas != null ? pt.kapasitas.toLocaleString('id-ID') : '-'}
-                    </td>
-                    <td
-                      style={{
-                        padding: '8px',
-                        fontFamily: 'monospace',
-                        fontSize: '12px',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {pt.lintang.toFixed(4)}, {pt.bujur.toFixed(4)}
-                    </td>
-                    <td
-                      style={{
-                        padding: '8px',
-                        maxWidth: '200px',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                      title={pt.sumber}
-                    >
-                      {pt.sumber}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                      </td>
+                      <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>
+                        {pt.krb_level != null ? (
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              padding: '2px 8px',
+                              borderRadius: '999px',
+                              backgroundColor: '#fef3c7',
+                              color: '#92400e',
+                              fontSize: '12px',
+                            }}
+                          >
+                            {pt.krb_label}
+                          </span>
+                        ) : (
+                          <span style={{ color: '#9ca3af' }}>-</span>
+                        )}
+                      </td>
+                      <td
+                        style={{
+                          padding: '8px',
+                          textAlign: 'right',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {pt.kapasitas != null ? pt.kapasitas.toLocaleString('id-ID') : '-'}
+                      </td>
+                      <td
+                        style={{
+                          padding: '8px',
+                          fontFamily: 'monospace',
+                          fontSize: '12px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {pt.lintang.toFixed(4)}, {pt.bujur.toFixed(4)}
+                      </td>
+                      <td
+                        style={{
+                          padding: '8px',
+                          maxWidth: '200px',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                        title={pt.sumber}
+                      >
+                        {pt.sumber}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-        {!isLoading && filteredPoints.length > 0 && (
+          {!isLoading && filteredPoints.length > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '12px',
+                marginTop: '14px',
+                fontSize: '13px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>Tampilkan</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                  style={{
+                    padding: '4px 8px',
+                    borderRadius: '6px',
+                    border: '1px solid #d1d5db',
+                    fontSize: '13px',
+                  }}
+                >
+                  <option value={15}>15</option>
+                  <option value={20}>20</option>
+                  <option value={50}>50</option>
+                </select>
+                <span>per halaman</span>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  style={{
+                    padding: '5px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid #d1d5db',
+                    backgroundColor: '#ffffff',
+                    cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
+                    opacity: currentPage <= 1 ? 0.5 : 1,
+                  }}
+                >
+                  Sebelumnya
+                </button>
+                <span>
+                  Halaman {currentPage} dari {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  style={{
+                    padding: '5px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid #d1d5db',
+                    backgroundColor: '#ffffff',
+                    cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
+                    opacity: currentPage >= totalPages ? 0.5 : 1,
+                  }}
+                >
+                  Berikutnya
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Floating Bulk Action Bar */}
+        {selectedIds.size >= 1 && (
           <div
             style={{
+              position: 'fixed',
+              bottom: '24px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              backgroundColor: '#1e293b',
+              color: '#ffffff',
+              padding: '10px 16px',
+              borderRadius: '10px',
+              boxShadow: '0 10px 25px rgba(0, 0, 0, 0.25)',
               display: 'flex',
-              justifyContent: 'space-between',
               alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '12px',
-              marginTop: '14px',
+              gap: '14px',
+              zIndex: 900,
               fontSize: '13px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>Tampilkan</span>
-              <select
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-                style={{
-                  padding: '4px 8px',
-                  borderRadius: '6px',
-                  border: '1px solid #d1d5db',
-                  fontSize: '13px',
-                }}
-              >
-                <option value={15}>15</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
-              <span>per halaman</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontWeight: 500 }}>
+              {selectedIds.size} titik dipilih
+            </span>
+            {selectedIds.size === 1 && (
               <button
                 type="button"
-                disabled={currentPage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                style={{
-                  padding: '5px 10px',
-                  borderRadius: '6px',
-                  border: '1px solid #d1d5db',
-                  backgroundColor: '#ffffff',
-                  cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
-                  opacity: currentPage <= 1 ? 0.5 : 1,
+                onClick={() => {
+                  const singleId = Array.from(selectedIds)[0];
+                  const pt = points.find((item) => item.id === singleId);
+                  if (pt) openEditModal(pt);
                 }}
-              >
-                Sebelumnya
-              </button>
-              <span>
-                Halaman {currentPage} dari {totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 style={{
-                  padding: '5px 10px',
+                  padding: '6px 12px',
                   borderRadius: '6px',
-                  border: '1px solid #d1d5db',
-                  backgroundColor: '#ffffff',
-                  cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
-                  opacity: currentPage >= totalPages ? 0.5 : 1,
-                }}
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Floating Bulk Action Bar */}
-      {selectedIds.size >= 1 && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: '24px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            backgroundColor: '#1e293b',
-            color: '#ffffff',
-            padding: '10px 16px',
-            borderRadius: '10px',
-            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.25)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '14px',
-            zIndex: 900,
-            fontSize: '13px',
-          }}
-        >
-          <span style={{ fontWeight: 500 }}>
-            {selectedIds.size} titik dipilih
-          </span>
-          {selectedIds.size === 1 && (
-            <button
-              type="button"
-              onClick={() => {
-                const singleId = Array.from(selectedIds)[0];
-                const pt = points.find((item) => item.id === singleId);
-                if (pt) openEditModal(pt);
-              }}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                border: '1px solid #64748b',
-                backgroundColor: '#334155',
-                color: '#ffffff',
-                fontSize: '12px',
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
-            >
-              Ubah
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              if (selectedIds.size === 1) {
-                const singleId = Array.from(selectedIds)[0];
-                const pt = points.find((item) => item.id === singleId);
-                if (pt) {
-                  setDeleteTarget(pt);
-                  return;
-                }
-              }
-              setBulkDeleteOpen(true);
-            }}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '6px',
-              border: 'none',
-              backgroundColor: '#dc2626',
-              color: '#ffffff',
-              fontSize: '12px',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
-            {selectedIds.size === 1 ? 'Hapus' : 'Hapus Terpilih'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedIds(new Set())}
-            style={{
-              padding: '6px 10px',
-              borderRadius: '6px',
-              border: '1px solid #475569',
-              backgroundColor: 'transparent',
-              color: '#e2e8f0',
-              fontSize: '12px',
-              cursor: 'pointer',
-            }}
-          >
-            Batal
-          </button>
-        </div>
-      )}
-
-      {/* Modal Konfirmasi Hapus Massal */}
-      {bulkDeleteOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="bulk-delete-modal-title"
-          style={MODAL_BACKDROP_STYLE}
-          onClick={() => !isBulkDeleting && setBulkDeleteOpen(false)}
-        >
-          <div
-            style={{ ...MODAL_CARD_STYLE, maxWidth: '400px' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2
-              id="bulk-delete-modal-title"
-              style={{
-                fontSize: '16px',
-                fontWeight: 600,
-                margin: '0 0 8px',
-                color: 'var(--text-primary, #111827)',
-              }}
-            >
-              Konfirmasi Hapus Massal
-            </h2>
-            <p
-              style={{
-                fontSize: '13px',
-                color: 'var(--text-secondary, #374151)',
-                margin: '0 0 18px',
-                lineHeight: 1.5,
-              }}
-            >
-              Apakah Anda yakin ingin menghapus{' '}
-              <strong>{selectedIds.size} titik evakuasi</strong> yang dipilih?
-              Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button
-                type="button"
-                disabled={isBulkDeleting}
-                onClick={() => setBulkDeleteOpen(false)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '6px',
-                  border: '1px solid #d1d5db',
-                  backgroundColor: '#ffffff',
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                }}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={isBulkDeleting}
-                onClick={handleBulkDeleteConfirm}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  backgroundColor: '#dc2626',
+                  border: '1px solid #64748b',
+                  backgroundColor: '#334155',
                   color: '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  cursor: isBulkDeleting ? 'not-allowed' : 'pointer',
-                  opacity: isBulkDeleting ? 0.7 : 1,
-                }}
-              >
-                {isBulkDeleting ? 'Menghapus...' : 'Hapus Semua'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Right Slide-Over Detail Drawer */}
-      {detailPoint && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="detail-drawer-title"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.3)',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            zIndex: 950,
-          }}
-          onClick={() => setDetailPoint(null)}
-        >
-          <aside
-            style={{
-              width: '400px',
-              maxWidth: '100vw',
-              height: '100%',
-              backgroundColor: 'var(--bg-dropdown, #ffffff)',
-              color: 'var(--text-primary, #111827)',
-              borderLeft: '1px solid var(--border-color, #e5e7eb)',
-              boxShadow: '-8px 0 24px rgba(0, 0, 0, 0.18)',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                padding: '18px 20px',
-                borderBottom: '1px solid var(--border-color, #e5e7eb)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                gap: '12px',
-              }}
-            >
-              <div>
-                <h2
-                  id="detail-drawer-title"
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: 600,
-                    margin: '0 0 6px',
-                    color: 'var(--text-primary, #111827)',
-                  }}
-                >
-                  {detailPoint.nama}
-                </h2>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    padding: '2px 8px',
-                    borderRadius: '999px',
-                    backgroundColor: '#f3f4f6',
-                    color: '#374151',
-                    fontSize: '12px',
-                  }}
-                >
-                  {JENIS_LABEL[detailPoint.jenis] ?? detailPoint.jenis}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDetailPoint(null)}
-                aria-label="Tutup detail"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  fontSize: '20px',
-                  cursor: 'pointer',
-                  color: '#6b7280',
-                  lineHeight: 1,
-                }}
-              >
-                &times;
-              </button>
-            </div>
-
-            <div
-              style={{
-                padding: '18px 20px',
-                overflowY: 'auto',
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '14px',
-                fontSize: '13px',
-              }}
-            >
-              <div>
-                <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                  Alamat
-                </div>
-                <div>{detailPoint.alamat || '-'}</div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                    Zona KRB
-                  </div>
-                  <div>{detailPoint.krb_label || '-'}</div>
-                </div>
-                <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                    Kapasitas
-                  </div>
-                  <div>
-                    {detailPoint.kapasitas != null
-                      ? detailPoint.kapasitas.toLocaleString('id-ID')
-                      : '-'}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                  Koordinat
-                </div>
-                <div style={{ fontFamily: 'monospace', fontSize: '12px' }}>
-                  {detailPoint.lintang}, {detailPoint.bujur}
-                  {detailPoint.lokasi_perkiraan && (
-                    <span style={{ color: '#b45309', fontFamily: 'inherit', marginLeft: '6px' }}>
-                      (Lokasi perkiraan)
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <hr style={{ border: 'none', borderTop: '1px solid #f3f4f6', margin: '4px 0' }} />
-
-              <div>
-                <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                  Sumber
-                </div>
-                <div>{detailPoint.sumber}</div>
-              </div>
-
-              <div>
-                <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                  URL Sumber
-                </div>
-                {detailPoint.sumber_url ? (
-                  <a
-                    href={detailPoint.sumber_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ color: 'var(--accent-primary, #1d4ed8)', wordBreak: 'break-all' }}
-                  >
-                    {detailPoint.sumber_url}
-                  </a>
-                ) : (
-                  <span>-</span>
-                )}
-              </div>
-
-              <div>
-                <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                  Lisensi
-                </div>
-                <div>{detailPoint.lisensi || '-'}</div>
-              </div>
-
-              <div>
-                <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                  Kode Desa
-                </div>
-                <div>{detailPoint.desa_kode || '-'}</div>
-              </div>
-
-              <div>
-                <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
-                  Terakhir Diperbarui
-                </div>
-                <div>
-                  {detailPoint.updated_at
-                    ? new Date(detailPoint.updated_at).toLocaleString('id-ID')
-                    : '-'}
-                </div>
-              </div>
-            </div>
-
-            <div
-              style={{
-                padding: '14px 20px',
-                borderTop: '1px solid #e5e7eb',
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: '8px',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => openEditModal(detailPoint)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '6px',
-                  border: '1px solid #d1d5db',
-                  backgroundColor: '#ffffff',
-                  fontSize: '13px',
+                  fontSize: '12px',
                   fontWeight: 500,
                   cursor: 'pointer',
                 }}
               >
                 Ubah
               </button>
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(detailPoint)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  backgroundColor: '#dc2626',
-                  color: '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                Hapus
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
-
-      {/* Modal Tambah / Ubah Titik Evakuasi */}
-      {isFormOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="form-modal-title"
-          style={MODAL_BACKDROP_STYLE}
-          onClick={closeFormModal}
-        >
-          <div style={MODAL_CARD_STYLE} onClick={(e) => e.stopPropagation()}>
-            <div
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (selectedIds.size === 1) {
+                  const singleId = Array.from(selectedIds)[0];
+                  const pt = points.find((item) => item.id === singleId);
+                  if (pt) {
+                    setDeleteTarget(pt);
+                    return;
+                  }
+                }
+                setBulkDeleteOpen(true);
+              }}
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '16px',
+                padding: '6px 12px',
+                borderRadius: '6px',
+                border: 'none',
+                backgroundColor: '#dc2626',
+                color: '#ffffff',
+                fontSize: '12px',
+                fontWeight: 500,
+                cursor: 'pointer',
               }}
             >
+              {selectedIds.size === 1 ? 'Hapus' : 'Hapus Terpilih'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              style={{
+                padding: '6px 10px',
+                borderRadius: '6px',
+                border: '1px solid #475569',
+                backgroundColor: 'transparent',
+                color: '#e2e8f0',
+                fontSize: '12px',
+                cursor: 'pointer',
+              }}
+            >
+              Batal
+            </button>
+          </div>
+        )}
+
+        {/* Modal Konfirmasi Hapus Massal */}
+        {bulkDeleteOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bulk-delete-modal-title"
+            style={MODAL_BACKDROP_STYLE}
+            onClick={() => !isBulkDeleting && setBulkDeleteOpen(false)}
+          >
+            <div
+              style={{ ...MODAL_CARD_STYLE, maxWidth: '400px' }}
+              onClick={(e) => e.stopPropagation()}
+            >
               <h2
-                id="form-modal-title"
+                id="bulk-delete-modal-title"
                 style={{
                   fontSize: '16px',
                   fontWeight: 600,
-                  margin: 0,
+                  margin: '0 0 8px',
                   color: 'var(--text-primary, #111827)',
                 }}
               >
-                {editingId ? 'Ubah Titik Evakuasi' : 'Tambah Titik Evakuasi'}
+                Konfirmasi Hapus Massal
               </h2>
-              <button
-                type="button"
-                onClick={closeFormModal}
-                disabled={isSaving}
+              <p
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  fontSize: '18px',
-                  cursor: 'pointer',
-                  color: '#6b7280',
+                  fontSize: '13px',
+                  color: 'var(--text-secondary, #374151)',
+                  margin: '0 0 18px',
+                  lineHeight: 1.5,
                 }}
               >
-                &times;
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
-            >
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
-                <span style={{ fontWeight: 500 }}>Nama Lokasi</span>
-                <input
-                  ref={namaInputRef}
-                  type="text"
-                  required
-                  placeholder="Contoh: Balai Desa Umbulharjo"
-                  value={form.nama}
-                  onChange={(e) => setForm({ ...form, nama: e.target.value })}
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
-                />
-              </label>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
-                <span style={{ fontWeight: 500 }}>Jenis</span>
-                <select
-                  value={form.jenis}
-                  onChange={(e) =>
-                    setForm({ ...form, jenis: e.target.value as EvacuationJenis })
-                  }
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
-                >
-                  <option value="gedung_pengungsian">Gedung Pengungsian</option>
-                  <option value="titik_kumpul">Titik Kumpul</option>
-                  <option value="lainnya">Lainnya</option>
-                </select>
-              </label>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
-                  <span style={{ fontWeight: 500 }}>Lintang</span>
-                  <input
-                    type="number"
-                    step="any"
-                    required
-                    placeholder="-7.5400"
-                    value={form.lintang}
-                    onChange={(e) => setForm({ ...form, lintang: e.target.value })}
-                    style={INPUT_STYLE}
-                  />
-                </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
-                  <span style={{ fontWeight: 500 }}>Bujur</span>
-                  <input
-                    type="number"
-                    step="any"
-                    required
-                    placeholder="110.4400"
-                    value={form.bujur}
-                    onChange={(e) => setForm({ ...form, bujur: e.target.value })}
-                    style={INPUT_STYLE}
-                  />
-                </label>
-              </div>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
-                <span style={{ fontWeight: 500 }}>Alamat (opsional)</span>
-                <input
-                  type="text"
-                  placeholder="Alamat lengkap"
-                  value={form.alamat}
-                  onChange={(e) => setForm({ ...form, alamat: e.target.value })}
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
-                />
-              </label>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
-                  <span style={{ fontWeight: 500 }}>Kapasitas (opsional)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    value={form.kapasitas}
-                    onChange={(e) => setForm({ ...form, kapasitas: e.target.value })}
-                    style={INPUT_STYLE}
-                  />
-                </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
-                  <span style={{ fontWeight: 500 }}>Sumber Data</span>
-                  <input
-                    type="text"
-                    required
-                    value={form.sumber}
-                    onChange={(e) => setForm({ ...form, sumber: e.target.value })}
-                    style={INPUT_STYLE}
-                  />
-                </label>
-              </div>
-
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
-                <input
-                  type="checkbox"
-                  checked={form.lokasi_perkiraan}
-                  onChange={(e) =>
-                    setForm({ ...form, lokasi_perkiraan: e.target.checked })
-                  }
-                />
-                Lokasi perkiraan
-              </label>
-
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  gap: '8px',
-                  marginTop: '8px',
-                }}
-              >
+                Apakah Anda yakin ingin menghapus{' '}
+                <strong>{selectedIds.size} titik evakuasi</strong> yang dipilih?
+                Tindakan ini tidak dapat dibatalkan.
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button
                   type="button"
-                  onClick={closeFormModal}
-                  disabled={isSaving}
+                  disabled={isBulkDeleting}
+                  onClick={() => setBulkDeleteOpen(false)}
                   style={{
                     padding: '8px 14px',
                     borderRadius: '6px',
@@ -1414,106 +987,533 @@ export function AdminPanelPage() {
                   Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={isSaving}
+                  type="button"
+                  disabled={isBulkDeleting}
+                  onClick={handleBulkDeleteConfirm}
                   style={{
-                    padding: '8px 16px',
+                    padding: '8px 14px',
                     borderRadius: '6px',
                     border: 'none',
-                    backgroundColor: 'var(--accent-primary, #1d4ed8)',
+                    backgroundColor: '#dc2626',
                     color: '#ffffff',
                     fontSize: '13px',
                     fontWeight: 500,
-                    cursor: isSaving ? 'not-allowed' : 'pointer',
-                    opacity: isSaving ? 0.7 : 1,
+                    cursor: isBulkDeleting ? 'not-allowed' : 'pointer',
+                    opacity: isBulkDeleting ? 0.7 : 1,
                   }}
                 >
-                  {isSaving
-                    ? 'Menyimpan...'
-                    : editingId
-                      ? 'Simpan Perubahan'
-                      : 'Tambah Titik'}
+                  {isBulkDeleting ? 'Menghapus...' : 'Hapus Semua'}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal Konfirmasi Hapus */}
-      {deleteTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-modal-title"
-          style={MODAL_BACKDROP_STYLE}
-          onClick={() => !isDeleting && setDeleteTarget(null)}
-        >
-          <div
-            style={{ ...MODAL_CARD_STYLE, maxWidth: '400px' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2
-              id="delete-modal-title"
-              style={{
-                fontSize: '16px',
-                fontWeight: 600,
-                margin: '0 0 8px',
-                color: 'var(--text-primary, #111827)',
-              }}
-            >
-              Konfirmasi Hapus
-            </h2>
-            <p
-              style={{
-                fontSize: '13px',
-                color: 'var(--text-secondary, #374151)',
-                margin: '0 0 18px',
-                lineHeight: 1.5,
-              }}
-            >
-              Apakah Anda yakin ingin menghapus titik evakuasi{' '}
-              <strong>{deleteTarget.nama}</strong>? Tindakan ini tidak dapat
-              dibatalkan.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={() => setDeleteTarget(null)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '6px',
-                  border: '1px solid #d1d5db',
-                  backgroundColor: '#ffffff',
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                }}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={handleConfirmDelete}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  backgroundColor: '#dc2626',
-                  color: '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  cursor: isDeleting ? 'not-allowed' : 'pointer',
-                  opacity: isDeleting ? 0.7 : 1,
-                }}
-              >
-                {isDeleting ? 'Menghapus...' : 'Hapus'}
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* Right Slide-Over Detail Drawer */}
+        {detailPoint && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="detail-drawer-title"
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: 'rgba(15, 23, 42, 0.3)',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              zIndex: 950,
+            }}
+            onClick={() => setDetailPoint(null)}
+          >
+            <aside
+              style={{
+                width: '400px',
+                maxWidth: '100vw',
+                height: '100%',
+                backgroundColor: 'var(--bg-dropdown, #ffffff)',
+                color: 'var(--text-primary, #111827)',
+                borderLeft: '1px solid var(--border-color, #e5e7eb)',
+                boxShadow: '-8px 0 24px rgba(0, 0, 0, 0.18)',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                style={{
+                  padding: '18px 20px',
+                  borderBottom: '1px solid var(--border-color, #e5e7eb)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-start',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <h2
+                    id="detail-drawer-title"
+                    style={{
+                      fontSize: '16px',
+                      fontWeight: 600,
+                      margin: '0 0 6px',
+                      color: 'var(--text-primary, #111827)',
+                    }}
+                  >
+                    {detailPoint.nama}
+                  </h2>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      backgroundColor: '#f3f4f6',
+                      color: '#374151',
+                      fontSize: '12px',
+                    }}
+                  >
+                    {JENIS_LABEL[detailPoint.jenis] ?? detailPoint.jenis}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailPoint(null)}
+                  aria-label="Tutup detail"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '20px',
+                    cursor: 'pointer',
+                    color: '#6b7280',
+                    lineHeight: 1,
+                  }}
+                >
+                  &times;
+                </button>
+              </div>
+
+              <div
+                style={{
+                  padding: '18px 20px',
+                  overflowY: 'auto',
+                  flex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '14px',
+                  fontSize: '13px',
+                }}
+              >
+                <div>
+                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    Alamat
+                  </div>
+                  <div>{detailPoint.alamat || '-'}</div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                      Zona KRB
+                    </div>
+                    <div>{detailPoint.krb_label || '-'}</div>
+                  </div>
+                  <div>
+                    <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                      Kapasitas
+                    </div>
+                    <div>
+                      {detailPoint.kapasitas != null
+                        ? detailPoint.kapasitas.toLocaleString('id-ID')
+                        : '-'}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    Koordinat
+                  </div>
+                  <div style={{ fontFamily: 'monospace', fontSize: '12px' }}>
+                    {detailPoint.lintang}, {detailPoint.bujur}
+                    {detailPoint.lokasi_perkiraan && (
+                      <span style={{ color: '#b45309', fontFamily: 'inherit', marginLeft: '6px' }}>
+                        (Lokasi perkiraan)
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <hr style={{ border: 'none', borderTop: '1px solid #f3f4f6', margin: '4px 0' }} />
+
+                <div>
+                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    Sumber
+                  </div>
+                  <div>{detailPoint.sumber}</div>
+                </div>
+
+                <div>
+                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    URL Sumber
+                  </div>
+                  {detailPoint.sumber_url ? (
+                    <a
+                      href={detailPoint.sumber_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: 'var(--accent-primary, #1d4ed8)', wordBreak: 'break-all' }}
+                    >
+                      {detailPoint.sumber_url}
+                    </a>
+                  ) : (
+                    <span>-</span>
+                  )}
+                </div>
+
+                <div>
+                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    Lisensi
+                  </div>
+                  <div>{detailPoint.lisensi || '-'}</div>
+                </div>
+
+                <div>
+                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    Kode Desa
+                  </div>
+                  <div>{detailPoint.desa_kode || '-'}</div>
+                </div>
+
+                <div>
+                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    Terakhir Diperbarui
+                  </div>
+                  <div>
+                    {detailPoint.updated_at
+                      ? new Date(detailPoint.updated_at).toLocaleString('id-ID')
+                      : '-'}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  padding: '14px 20px',
+                  borderTop: '1px solid #e5e7eb',
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: '8px',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => openEditModal(detailPoint)}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: '1px solid #d1d5db',
+                    backgroundColor: '#ffffff',
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Ubah
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(detailPoint)}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    backgroundColor: '#dc2626',
+                    color: '#ffffff',
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Hapus
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* Modal Tambah / Ubah Titik Evakuasi */}
+        {isFormOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="form-modal-title"
+            style={MODAL_BACKDROP_STYLE}
+            onClick={closeFormModal}
+          >
+            <div style={MODAL_CARD_STYLE} onClick={(e) => e.stopPropagation()}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '16px',
+                }}
+              >
+                <h2
+                  id="form-modal-title"
+                  style={{
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    margin: 0,
+                    color: 'var(--text-primary, #111827)',
+                  }}
+                >
+                  {editingId ? 'Ubah Titik Evakuasi' : 'Tambah Titik Evakuasi'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={closeFormModal}
+                  disabled={isSaving}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '18px',
+                    cursor: 'pointer',
+                    color: '#6b7280',
+                  }}
+                >
+                  &times;
+                </button>
+              </div>
+
+              <form
+                onSubmit={handleSubmit}
+                style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+              >
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+                  <span style={{ fontWeight: 500 }}>Nama Lokasi</span>
+                  <input
+                    ref={namaInputRef}
+                    type="text"
+                    required
+                    placeholder="Contoh: Balai Desa Umbulharjo"
+                    value={form.nama}
+                    onChange={(e) => setForm({ ...form, nama: e.target.value })}
+                    style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
+                  />
+                </label>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+                  <span style={{ fontWeight: 500 }}>Jenis</span>
+                  <select
+                    value={form.jenis}
+                    onChange={(e) =>
+                      setForm({ ...form, jenis: e.target.value as EvacuationJenis })
+                    }
+                    style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
+                  >
+                    <option value="gedung_pengungsian">Gedung Pengungsian</option>
+                    <option value="titik_kumpul">Titik Kumpul</option>
+                    <option value="lainnya">Lainnya</option>
+                  </select>
+                </label>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+                    <span style={{ fontWeight: 500 }}>Lintang</span>
+                    <input
+                      type="number"
+                      step="any"
+                      required
+                      placeholder="-7.5400"
+                      value={form.lintang}
+                      onChange={(e) => setForm({ ...form, lintang: e.target.value })}
+                      style={INPUT_STYLE}
+                    />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+                    <span style={{ fontWeight: 500 }}>Bujur</span>
+                    <input
+                      type="number"
+                      step="any"
+                      required
+                      placeholder="110.4400"
+                      value={form.bujur}
+                      onChange={(e) => setForm({ ...form, bujur: e.target.value })}
+                      style={INPUT_STYLE}
+                    />
+                  </label>
+                </div>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+                  <span style={{ fontWeight: 500 }}>Alamat (opsional)</span>
+                  <input
+                    type="text"
+                    placeholder="Alamat lengkap"
+                    value={form.alamat}
+                    onChange={(e) => setForm({ ...form, alamat: e.target.value })}
+                    style={{ padding: '8px', borderRadius: '6px', border: '1px solid #d1d5db' }}
+                  />
+                </label>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+                    <span style={{ fontWeight: 500 }}>Kapasitas (opsional)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value={form.kapasitas}
+                      onChange={(e) => setForm({ ...form, kapasitas: e.target.value })}
+                      style={INPUT_STYLE}
+                    />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+                    <span style={{ fontWeight: 500 }}>Sumber Data</span>
+                    <input
+                      type="text"
+                      required
+                      value={form.sumber}
+                      onChange={(e) => setForm({ ...form, sumber: e.target.value })}
+                      style={INPUT_STYLE}
+                    />
+                  </label>
+                </div>
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={form.lokasi_perkiraan}
+                    onChange={(e) =>
+                      setForm({ ...form, lokasi_perkiraan: e.target.checked })
+                    }
+                  />
+                  Lokasi perkiraan
+                </label>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    gap: '8px',
+                    marginTop: '8px',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={closeFormModal}
+                    disabled={isSaving}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '6px',
+                      border: '1px solid #d1d5db',
+                      backgroundColor: '#ffffff',
+                      fontSize: '13px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    style={{
+                      padding: '8px 16px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      backgroundColor: 'var(--accent-primary, #1d4ed8)',
+                      color: '#ffffff',
+                      fontSize: '13px',
+                      fontWeight: 500,
+                      cursor: isSaving ? 'not-allowed' : 'pointer',
+                      opacity: isSaving ? 0.7 : 1,
+                    }}
+                  >
+                    {isSaving
+                      ? 'Menyimpan...'
+                      : editingId
+                        ? 'Simpan Perubahan'
+                        : 'Tambah Titik'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Modal Konfirmasi Hapus */}
+        {deleteTarget && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            style={MODAL_BACKDROP_STYLE}
+            onClick={() => !isDeleting && setDeleteTarget(null)}
+          >
+            <div
+              style={{ ...MODAL_CARD_STYLE, maxWidth: '400px' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2
+                id="delete-modal-title"
+                style={{
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  margin: '0 0 8px',
+                  color: 'var(--text-primary, #111827)',
+                }}
+              >
+                Konfirmasi Hapus
+              </h2>
+              <p
+                style={{
+                  fontSize: '13px',
+                  color: 'var(--text-secondary, #374151)',
+                  margin: '0 0 18px',
+                  lineHeight: 1.5,
+                }}
+              >
+                Apakah Anda yakin ingin menghapus titik evakuasi{' '}
+                <strong>{deleteTarget.nama}</strong>? Tindakan ini tidak dapat
+                dibatalkan.
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => setDeleteTarget(null)}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: '1px solid #d1d5db',
+                    backgroundColor: '#ffffff',
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={handleConfirmDelete}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    backgroundColor: '#dc2626',
+                    color: '#ffffff',
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    cursor: isDeleting ? 'not-allowed' : 'pointer',
+                    opacity: isDeleting ? 0.7 : 1,
+                  }}
+                >
+                  {isDeleting ? 'Menghapus...' : 'Hapus'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AdminShell>
   );
