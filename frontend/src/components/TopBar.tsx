@@ -57,6 +57,7 @@ export function TopBar({
           LOREK
         </span>
         <span
+          className="topbar-subtitle"
           style={{
             fontSize: '12px',
             color: 'var(--text-secondary)',
@@ -68,7 +69,7 @@ export function TopBar({
         </span>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         {isStale && (
           <span
             style={{
@@ -97,9 +98,11 @@ export function TopBar({
 
         <button
           type="button"
+          className="topbar-refresh-btn"
           onClick={onRefresh}
           disabled={isLoading}
           aria-label="Muat ulang data kejadian"
+          title="Muat Ulang"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -116,7 +119,7 @@ export function TopBar({
           }}
         >
           <RefreshCw size={14} />
-          Muat Ulang
+          <span className="topbar-refresh-text">Muat Ulang</span>
         </button>
 
         <Link
