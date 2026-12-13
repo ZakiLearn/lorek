@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { Search, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type {
   DisasterEvent,
+  EvacuationJenis,
   EvacuationPoint,
+  EventType,
   NearbyAnalysisResponse,
   Village,
   VonaNotice,
@@ -22,33 +25,105 @@ interface SidebarPanelProps {
 
 const USER_RADII = [5, 10, 15, 20];
 
+const EVENT_TYPE_OPTIONS: { value: 'all' | EventType; label: string }[] = [
+  { value: 'all', label: 'Semua' },
+  { value: 'earthquake', label: 'Gempa' },
+  { value: 'volcano', label: 'Gunung Api' },
+  { value: 'ground_movement', label: 'Gerakan Tanah' },
+];
+
+const EVAC_TYPE_LABELS: Record<EvacuationJenis, string> = {
+  gedung_pengungsian: 'Gedung Pengungsian',
+  titik_kumpul: 'Titik Kumpul',
+  lainnya: 'Lainnya',
+};
+
+function formatEvacJenis(jenis: EvacuationJenis): string {
+  return EVAC_TYPE_LABELS[jenis] ?? jenis;
+}
+
+function parseNumberedRecommendation(text: string): string[] | null {
+  const trimmed = text.trim();
+  const parts = trimmed
+    .split(/(?=(?:^|\s)\d+\.\s+)/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (parts.length < 2 || !parts.every((p) => /^\d+\.\s+/.test(p))) {
+    return null;
+  }
+
+  return parts.map((p) => p.replace(/^\d+\.\s+/, ''));
+}
+
+interface SearchInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  ariaLabel: string;
+}
+
+function SearchInput({
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+}: SearchInputProps) {
+  return (
+    <div className="panel-search-wrap">
+      <Search size={14} className="panel-search-icon" aria-hidden="true" />
+      <input
+        type="search"
+        className="panel-search-input"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && value) {
+            e.preventDefault();
+            onChange('');
+          }
+        }}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+      />
+      {value && (
+        <button
+          type="button"
+          className="panel-search-clear"
+          onClick={() => onChange('')}
+          aria-label="Hapus pencarian"
+          title="Hapus pencarian"
+        >
+          <X size={13} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 function getStatusBadgeStyle(status?: string) {
   const s = (status ?? '').toLowerCase();
   if (s.includes('awas') || s.includes('iv')) {
     return {
-      color: 'var(--status-awas-text)',
+      color: 'var(--text-primary)',
       background: 'var(--status-awas-bg)',
-      border: '1px solid var(--status-awas-border)',
     };
   }
   if (s.includes('siaga') || s.includes('iii')) {
     return {
-      color: 'var(--status-siaga-text)',
+      color: 'var(--text-primary)',
       background: 'var(--status-siaga-bg)',
-      border: '1px solid var(--status-siaga-border)',
     };
   }
   if (s.includes('waspada') || s.includes('ii')) {
     return {
-      color: 'var(--status-waspada-text)',
+      color: 'var(--text-primary)',
       background: 'var(--status-waspada-bg)',
-      border: '1px solid var(--status-waspada-border)',
     };
   }
   return {
-    color: 'var(--status-normal-text)',
+    color: 'var(--text-primary)',
     background: 'var(--status-normal-bg)',
-    border: '1px solid var(--status-normal-border)',
   };
 }
 
@@ -97,93 +172,252 @@ export function SidebarPanel({
   onSelectVillage,
 }: SidebarPanelProps) {
   const [activeTab, setActiveTab] = useState<'villages' | 'evac'>('villages');
-  const [filterType, setFilterType] = useState<
-    'all' | 'earthquake' | 'volcano' | 'ground_movement'
-  >('all');
+  const [filterType, setFilterType] = useState<'all' | EventType>('all');
+  const [eventQuery, setEventQuery] = useState('');
+  const [coverageOnly, setCoverageOnly] = useState(false);
 
-  const filteredEvents = events.filter((ev) =>
-    filterType === 'all' ? true : ev.type === filterType
+  const [villageQuery, setVillageQuery] = useState('');
+  const [villageKrbFilter, setVillageKrbFilter] = useState<string>('all');
+  const [evacQuery, setEvacQuery] = useState('');
+  const [evacTypeFilter, setEvacTypeFilter] = useState<'all' | EvacuationJenis>(
+    'all'
   );
+
+  useEffect(() => {
+    setVillageQuery('');
+    setVillageKrbFilter('all');
+    setEvacQuery('');
+    setEvacTypeFilter('all');
+  }, [selectedEvent?.id]);
+
+  const scopedEvents = useMemo(
+    () =>
+      coverageOnly ? events.filter((ev) => ev.in_coverage_area) : events,
+    [events, coverageOnly]
+  );
+
+  const eventTypeCounts = useMemo(() => {
+    const counts: Record<'all' | EventType, number> = {
+      all: scopedEvents.length,
+      earthquake: 0,
+      volcano: 0,
+      ground_movement: 0,
+    };
+    for (const ev of scopedEvents) {
+      counts[ev.type] += 1;
+    }
+    return counts;
+  }, [scopedEvents]);
+
+  const filteredEvents = useMemo(() => {
+    const q = eventQuery.trim().toLowerCase();
+    return scopedEvents.filter((ev) => {
+      if (filterType !== 'all' && ev.type !== filterType) return false;
+      if (!q) return true;
+      const haystack = [
+        ev.title,
+        ev.wilayah_teks,
+        ev.status_resmi,
+        ev.provinsi,
+        ev.kabupaten_kota,
+        ev.occurred_at,
+        ev.berpotensi_tsunami ? 'tsunami' : '',
+        ev.in_coverage_area ? 'jateng diy' : 'luar jateng diy',
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [scopedEvents, filterType, eventQuery]);
+
+  const hasActiveEventFilter =
+    filterType !== 'all' || coverageOnly || eventQuery.trim() !== '';
+
+  const resetEventFilters = () => {
+    setFilterType('all');
+    setCoverageOnly(false);
+    setEventQuery('');
+  };
+
+  const villages = analysis?.villages ?? [];
+  const evacuationPoints = analysis?.evacuation_points ?? [];
+
+  const distinctKrbLabels = useMemo(() => {
+    const seen = new Set<string>();
+    for (const v of villages) {
+      if (v.krb_label) seen.add(v.krb_label);
+    }
+    return Array.from(seen);
+  }, [villages]);
+
+  const filteredVillages = useMemo(() => {
+    const q = villageQuery.trim().toLowerCase();
+    return villages.filter((v) => {
+      if (villageKrbFilter !== 'all' && v.krb_label !== villageKrbFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = `${v.nama} ${v.kecamatan} ${v.kabupaten} ${v.provinsi} ${v.krb_label}`
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [villages, villageQuery, villageKrbFilter]);
+
+  const evacTypeCounts = useMemo(() => {
+    const counts: Record<'all' | EvacuationJenis, number> = {
+      all: evacuationPoints.length,
+      gedung_pengungsian: 0,
+      titik_kumpul: 0,
+      lainnya: 0,
+    };
+    for (const ep of evacuationPoints) {
+      counts[ep.jenis] = (counts[ep.jenis] ?? 0) + 1;
+    }
+    return counts;
+  }, [evacuationPoints]);
+
+  const filteredEvacPoints = useMemo(() => {
+    const q = evacQuery.trim().toLowerCase();
+    return evacuationPoints.filter((ep) => {
+      if (evacTypeFilter !== 'all' && ep.jenis !== evacTypeFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = `${ep.nama} ${formatEvacJenis(ep.jenis)} ${ep.alamat ?? ''} ${ep.sumber} ${ep.krb_label}`
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [evacuationPoints, evacQuery, evacTypeFilter]);
 
   return (
     <aside className="sidebar-panel" aria-label="Panel Kejadian dan Analisis">
       {/* Daftar Kejadian */}
       <div className="sidebar-section">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '8px',
-          }}
-        >
-          <span className="section-title">Kejadian Terbaru ({filteredEvents.length})</span>
-          <select
-            aria-label="Filter jenis kejadian"
-            value={filterType}
-            onChange={(e) =>
-              setFilterType(
-                e.target.value as 'all' | 'earthquake' | 'volcano' | 'ground_movement'
-              )
-            }
-            style={{
-              fontSize: '11px',
-              padding: '3px 6px',
-              borderRadius: '4px',
-              border: '1px solid var(--border-default)',
-              background: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-            }}
+        <div className="panel-section-header">
+          <span className="section-title">
+            Kejadian Terbaru{' '}
+            <span className="section-count tabular-nums">
+              ({filteredEvents.length}
+              {hasActiveEventFilter ? `/${events.length}` : ''})
+            </span>
+          </span>
+          <div
+            className="scope-segmented"
+            role="group"
+            aria-label="Filter cakupan wilayah"
           >
-            <option value="all">Semua</option>
-            <option value="earthquake">Gempa</option>
-            <option value="volcano">Gunung Api</option>
-            <option value="ground_movement">Gerakan Tanah</option>
-          </select>
+            <button
+              type="button"
+              aria-pressed={!coverageOnly}
+              onClick={() => setCoverageOnly(false)}
+              className={`scope-segmented-btn ${!coverageOnly ? 'is-active' : ''}`}
+            >
+              Semua
+            </button>
+            <button
+              type="button"
+              aria-pressed={coverageOnly}
+              onClick={() => setCoverageOnly(true)}
+              className={`scope-segmented-btn ${coverageOnly ? 'is-active' : ''}`}
+              title="Tampilkan hanya kejadian dalam cakupan analisis desa Jateng & DIY"
+            >
+              Jateng &amp; DIY
+            </button>
+          </div>
         </div>
 
-        <div className="event-list">
-          {filteredEvents.map((ev) => {
-            const isSelected = selectedEvent?.id === ev.id;
-            return (
+        <div className="panel-controls-stack">
+          <SearchInput
+            value={eventQuery}
+            onChange={setEventQuery}
+            placeholder="Cari gunung, wilayah, atau status..."
+            ariaLabel="Cari kejadian bencana"
+          />
+
+          <div
+            className="filter-chips-row"
+            role="group"
+            aria-label="Filter jenis kejadian"
+          >
+            {EVENT_TYPE_OPTIONS.map((opt) => {
+              const isActive = filterType === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setFilterType(opt.value)}
+                  className={`filter-chip ${isActive ? 'is-active' : ''}`}
+                >
+                  {opt.label} ({eventTypeCounts[opt.value]})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {filteredEvents.length === 0 ? (
+          <div className="panel-empty-state">
+            <p className="panel-empty-text">
+              Tidak ada kejadian yang cocok dengan pencarian atau filter.
+            </p>
+            {hasActiveEventFilter && (
               <button
-                key={ev.id}
                 type="button"
-                onClick={() => onSelectEvent(ev)}
-                className={`event-card ${isSelected ? 'is-selected' : ''}`}
+                className="panel-reset-btn"
+                onClick={resetEventFilters}
               >
-                <div className="event-card-header">
-                  <span className="event-title">{ev.title}</span>
-                  {ev.type === 'volcano' && ev.status_resmi && (
-                    <span
-                      className="status-badge"
-                      style={getStatusBadgeStyle(ev.status_resmi)}
-                    >
-                      {ev.status_resmi}
-                    </span>
-                  )}
-                  {ev.type === 'earthquake' && ev.magnitudo != null && (
-                    <span className="mag-badge">M {ev.magnitudo}</span>
-                  )}
-                </div>
-
-                <div className="event-meta">
-                  <span>{ev.occurred_at}</span>
-                  {ev.berpotensi_tsunami && (
-                    <span style={{ color: '#b91c1c', fontWeight: 600 }}>
-                      Berpotensi Tsunami
-                    </span>
-                  )}
-                  {!ev.in_coverage_area && (
-                    <span style={{ color: 'var(--text-muted)' }}>
-                      Luar Jateng/DIY
-                    </span>
-                  )}
-                </div>
+                Reset Filter
               </button>
-            );
-          })}
-        </div>
+            )}
+          </div>
+        ) : (
+          <div
+            className={`event-list ${selectedEvent ? 'is-compact' : ''}`}
+          >
+            {filteredEvents.map((ev) => {
+              const isSelected = selectedEvent?.id === ev.id;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => onSelectEvent(ev)}
+                  className={`event-card ${isSelected ? 'is-selected' : ''}`}
+                >
+                  <div className="event-card-header">
+                    <span className="event-title">{ev.title}</span>
+                    {ev.type === 'volcano' && ev.status_resmi && (
+                      <span
+                        className="status-badge"
+                        style={getStatusBadgeStyle(ev.status_resmi)}
+                      >
+                        {ev.status_resmi}
+                      </span>
+                    )}
+                    {ev.type === 'earthquake' && ev.magnitudo != null && (
+                      <span className="mag-badge">M {ev.magnitudo}</span>
+                    )}
+                  </div>
+
+                  <div className="event-meta">
+                    <span>{ev.occurred_at}</span>
+                    {ev.berpotensi_tsunami && (
+                      <span style={{ color: '#b91c1c', fontWeight: 600 }}>
+                        Berpotensi Tsunami
+                      </span>
+                    )}
+                    {!ev.in_coverage_area && (
+                      <span style={{ color: 'var(--text-muted)' }}>
+                        Luar Jateng/DIY
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {vonas.length > 0 && (
           <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-secondary)' }}>
@@ -200,25 +434,47 @@ export function SidebarPanel({
             Detail &amp; Radius Analisis
           </div>
 
-          {selectedEvent.type === 'volcano' && (
-            <div style={{ fontSize: '12px', marginBottom: '10px', lineHeight: 1.45 }}>
-              {selectedEvent.tanggal_laporan && (
-                <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                  Laporan: {selectedEvent.tanggal_laporan}
-                </div>
-              )}
-              {selectedEvent.rekomendasi_resmi && (
-                <p style={{ margin: '4px 0', color: 'var(--text-primary)' }}>
-                  <strong>Rekomendasi PVMBG:</strong> {selectedEvent.rekomendasi_resmi}
-                </p>
-              )}
-              {selectedEvent.catatan_sektoral && (
-                <p style={{ margin: '4px 0', color: 'var(--text-secondary)', fontSize: '11px' }}>
-                  <strong>Catatan Sektoral:</strong> {selectedEvent.catatan_sektoral}
-                </p>
-              )}
-            </div>
-          )}
+          {selectedEvent.type === 'volcano' && (() => {
+            const rawRec = selectedEvent.rekomendasi_resmi;
+            const parsedItems = rawRec
+              ? parseNumberedRecommendation(rawRec)
+              : null;
+
+            return (
+              <div className="volcano-detail-block">
+                {selectedEvent.tanggal_laporan && (
+                  <div style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
+                    Laporan: {selectedEvent.tanggal_laporan}
+                  </div>
+                )}
+
+                {rawRec && (
+                  <div className="recommendation-box">
+                    <div className="recommendation-heading">
+                      Rekomendasi PVMBG
+                    </div>
+
+                    {parsedItems ? (
+                      <ol className="recommendation-list">
+                        {parsedItems.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="recommendation-paragraph">{rawRec}</p>
+                    )}
+                  </div>
+                )}
+
+                {selectedEvent.catatan_sektoral && (
+                  <div className="sectoral-callout">
+                    <strong>Catatan Sektoral:</strong>{' '}
+                    {selectedEvent.catatan_sektoral}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {selectedEvent.type === 'ground_movement' && selectedEvent.deskripsi && (
             <p style={{ fontSize: '12px', margin: '0 0 8px', color: 'var(--text-secondary)' }}>
@@ -262,14 +518,14 @@ export function SidebarPanel({
               onClick={() => setActiveTab('villages')}
               className={`tab-btn ${activeTab === 'villages' ? 'is-active' : ''}`}
             >
-              Desa ({analysis?.villages.length ?? 0})
+              Desa ({villages.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('evac')}
               className={`tab-btn ${activeTab === 'evac' ? 'is-active' : ''}`}
             >
-              Titik Evakuasi ({analysis?.evacuation_points.length ?? 0})
+              Titik Evakuasi ({evacuationPoints.length})
             </button>
           </div>
 
@@ -279,37 +535,111 @@ export function SidebarPanel({
             </p>
           ) : !analysis ? null : activeTab === 'villages' ? (
             <div>
-              {analysis.villages.length > 0 && (
-                <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {analysis.krb_source}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => exportVillagesCsv(analysis.villages, radiusKm)}
+              {villages.length > 0 && (
+                <>
+                  <div className="panel-controls-stack">
+                    <SearchInput
+                      value={villageQuery}
+                      onChange={setVillageQuery}
+                      placeholder="Cari desa, kecamatan, atau kabupaten..."
+                      ariaLabel="Cari desa dalam radius"
+                    />
+
+                    {distinctKrbLabels.length > 1 && (
+                      <div
+                        className="filter-chips-row"
+                        role="group"
+                        aria-label="Filter status KRB desa"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={villageKrbFilter === 'all'}
+                          onClick={() => setVillageKrbFilter('all')}
+                          className={`filter-chip ${
+                            villageKrbFilter === 'all' ? 'is-active' : ''
+                          }`}
+                        >
+                          Semua KRB
+                        </button>
+                        {distinctKrbLabels.map((label) => (
+                          <button
+                            key={label}
+                            type="button"
+                            aria-pressed={villageKrbFilter === label}
+                            onClick={() => setVillageKrbFilter(label)}
+                            className={`filter-chip ${
+                              villageKrbFilter === label ? 'is-active' : ''
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div
                     style={{
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: '4px',
-                      border: '1px solid var(--border-strong)',
-                      background: 'var(--bg-surface)',
-                      cursor: 'pointer',
+                      marginBottom: '8px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '8px',
                     }}
                   >
-                    Ekspor CSV
-                  </button>
-                </div>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      {filteredVillages.length !== villages.length
+                        ? `Menampilkan ${filteredVillages.length} dari ${villages.length} desa · `
+                        : ''}
+                      {analysis.krb_source}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => exportVillagesCsv(filteredVillages, radiusKm)}
+                      disabled={filteredVillages.length === 0}
+                      style={{
+                        fontSize: '11px',
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border-strong)',
+                        background: 'var(--bg-surface)',
+                        cursor:
+                          filteredVillages.length === 0 ? 'not-allowed' : 'pointer',
+                        opacity: filteredVillages.length === 0 ? 0.5 : 1,
+                        flexShrink: 0,
+                      }}
+                    >
+                      Ekspor CSV
+                    </button>
+                  </div>
+                </>
               )}
 
-              {analysis.villages.length === 0 ? (
+              {villages.length === 0 ? (
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                   {analysis.in_coverage_area
                     ? 'Tidak ada desa dalam radius ini.'
                     : 'Kejadian di luar cakupan data desa Jateng & DIY.'}
                 </p>
+              ) : filteredVillages.length === 0 ? (
+                <div className="panel-empty-state">
+                  <p className="panel-empty-text">
+                    Tidak ada desa yang cocok dengan pencarian atau filter KRB.
+                  </p>
+                  <button
+                    type="button"
+                    className="panel-reset-btn"
+                    onClick={() => {
+                      setVillageQuery('');
+                      setVillageKrbFilter('all');
+                    }}
+                  >
+                    Reset Filter
+                  </button>
+                </div>
               ) : (
                 <div className="result-list">
-                  {analysis.villages.map((v) => (
+                  {filteredVillages.map((v) => (
                     <button
                       key={v.kode}
                       type="button"
@@ -333,25 +663,88 @@ export function SidebarPanel({
               )}
             </div>
           ) : (
-            <div className="result-list">
-              {analysis.evacuation_points.length === 0 ? (
+            <div>
+              {evacuationPoints.length > 0 && (
+                <div className="panel-controls-stack">
+                  <SearchInput
+                    value={evacQuery}
+                    onChange={setEvacQuery}
+                    placeholder="Cari nama, alamat, atau sumber..."
+                    ariaLabel="Cari titik evakuasi"
+                  />
+
+                  <div
+                    className="filter-chips-row"
+                    role="group"
+                    aria-label="Filter jenis titik evakuasi"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={evacTypeFilter === 'all'}
+                      onClick={() => setEvacTypeFilter('all')}
+                      className={`filter-chip ${
+                        evacTypeFilter === 'all' ? 'is-active' : ''
+                      }`}
+                    >
+                      Semua ({evacTypeCounts.all})
+                    </button>
+                    {(
+                      ['gedung_pengungsian', 'titik_kumpul', 'lainnya'] as EvacuationJenis[]
+                    )
+                      .filter((jenis) => evacTypeCounts[jenis] > 0)
+                      .map((jenis) => (
+                        <button
+                          key={jenis}
+                          type="button"
+                          aria-pressed={evacTypeFilter === jenis}
+                          onClick={() => setEvacTypeFilter(jenis)}
+                          className={`filter-chip ${
+                            evacTypeFilter === jenis ? 'is-active' : ''
+                          }`}
+                        >
+                          {formatEvacJenis(jenis)} ({evacTypeCounts[jenis]})
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {evacuationPoints.length === 0 ? (
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                   Tidak ada titik evakuasi dalam radius ini.
                 </p>
+              ) : filteredEvacPoints.length === 0 ? (
+                <div className="panel-empty-state">
+                  <p className="panel-empty-text">
+                    Tidak ada titik evakuasi yang cocok dengan pencarian atau filter.
+                  </p>
+                  <button
+                    type="button"
+                    className="panel-reset-btn"
+                    onClick={() => {
+                      setEvacQuery('');
+                      setEvacTypeFilter('all');
+                    }}
+                  >
+                    Reset Filter
+                  </button>
+                </div>
               ) : (
-                analysis.evacuation_points.map((ep: EvacuationPoint) => (
-                  <div key={ep.id} className="result-item">
-                    <div style={{ fontWeight: 600, fontSize: '12px' }}>
-                      {ep.nama} ({ep.distance_km} km)
+                <div className="result-list">
+                  {filteredEvacPoints.map((ep: EvacuationPoint) => (
+                    <div key={ep.id} className="result-item">
+                      <div style={{ fontWeight: 600, fontSize: '12px' }}>
+                        {ep.nama} ({ep.distance_km} km)
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                        {formatEvacJenis(ep.jenis)} &middot; {ep.krb_label}
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        Sumber: {ep.sumber}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                      {ep.jenis} &middot; {ep.krb_label}
-                    </div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Sumber: {ep.sumber}
-                    </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
           )}
