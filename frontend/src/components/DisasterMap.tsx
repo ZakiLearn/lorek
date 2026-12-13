@@ -268,6 +268,61 @@ export function DisasterMap({
         marker.openTooltip();
       }
     });
+
+    // Dashed straight-line distance connectors (Haversine visual, not road routing)
+    if (
+      selectedEvent &&
+      selectedEvent.lintang != null &&
+      selectedEvent.bujur != null &&
+      selectedVillage
+    ) {
+      L.polyline(
+        [
+          [selectedEvent.lintang, selectedEvent.bujur],
+          [selectedVillage.centroid_lat, selectedVillage.centroid_lon],
+        ],
+        {
+          pane: 'radiusPane',
+          color: '#F59E0B',
+          weight: 2.5,
+          dashArray: '6 6',
+          opacity: 0.9,
+        }
+      )
+        .bindTooltip(
+          `${selectedVillage.distance_km ?? '-'} km (jarak garis lurus)`,
+          { sticky: true }
+        )
+        .addTo(groups.radius);
+    }
+
+    if (selectedEvacPoint) {
+      const origin: [number, number] | null = selectedVillage
+        ? [selectedVillage.centroid_lat, selectedVillage.centroid_lon]
+        : selectedEvent &&
+            selectedEvent.lintang != null &&
+            selectedEvent.bujur != null
+          ? [selectedEvent.lintang, selectedEvent.bujur]
+          : null;
+
+      if (origin) {
+        L.polyline(
+          [origin, [selectedEvacPoint.lintang, selectedEvacPoint.bujur]],
+          {
+            pane: 'radiusPane',
+            color: '#0F766E',
+            weight: 2.5,
+            dashArray: '6 6',
+            opacity: 0.95,
+          }
+        )
+          .bindTooltip(
+            `${selectedEvacPoint.distance_km ?? '-'} km (jarak garis lurus)`,
+            { sticky: true }
+          )
+          .addTo(groups.radius);
+      }
+    }
   }, [
     selectedEvent,
     selectedVillage,

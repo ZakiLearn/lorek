@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { ExternalLink, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type {
   DisasterEvent,
@@ -797,38 +797,34 @@ export function SidebarPanel({
                         }}
                         className={`result-item ${isSelected ? 'is-selected' : ''}`}
                       >
+                        <div style={{ fontWeight: 600, fontSize: '12px' }}>
+                          {ep.nama} ({ep.distance_km} km)
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                          {formatEvacJenis(ep.jenis)} &middot; {ep.krb_label}
+                        </div>
                         <div
                           style={{
                             display: 'flex',
                             justifyContent: 'space-between',
-                            alignItems: 'flex-start',
+                            alignItems: 'center',
                             gap: '8px',
+                            marginTop: '4px',
                           }}
                         >
-                          <span style={{ fontWeight: 600, fontSize: '12px' }}>
-                            {ep.nama} ({ep.distance_km} km)
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                            Sumber: {ep.sumber}
                           </span>
                           <a
                             href={osmUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            style={{
-                              fontSize: '11px',
-                              color: 'var(--accent-primary)',
-                              textDecoration: 'none',
-                              whiteSpace: 'nowrap',
-                              flexShrink: 0,
-                            }}
+                            className="osm-link-btn"
                           >
-                            Buka di OSM &nearr;
+                            Buka di OSM
+                            <ExternalLink size={11} aria-hidden="true" />
                           </a>
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                          {formatEvacJenis(ep.jenis)} &middot; {ep.krb_label}
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                          Sumber: {ep.sumber}
                         </div>
                       </div>
                     );
