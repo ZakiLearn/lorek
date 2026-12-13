@@ -49,6 +49,9 @@ CLAUDE.md
 .agents/
 skills-lock.json
 
+# Fallow
+.fallow/
+
 # OpenKnowledge generated files in docs/
 docs/.codex/
 docs/.github/
