@@ -242,7 +242,7 @@ export function DisasterMap({
         icon: createEvacIcon(),
       });
       marker.bindTooltip(
-        `${ev.nama} (${ev.jenis}) — ${ev.distance_km ?? '-'} km`,
+        `${ev.nama} (${ev.jenis}) | ${ev.distance_km ?? '-'} km`,
         { direction: 'top' }
       );
       marker.addTo(groups.evac);

@@ -15,21 +15,21 @@
   --accent-primary: #1D4ED8;
   --accent-evac: #0F766E;
 
-  --status-normal-text: #15803D;
+  --status-normal-text: #14532D;
   --status-normal-bg: #DCFCE7;
-  --status-normal-border: #BBF7D0;
+  --status-normal-border: #86EFAC;
 
-  --status-waspada-text: #B45309;
+  --status-waspada-text: #78350F;
   --status-waspada-bg: #FEF3C7;
-  --status-waspada-border: #FDE68A;
+  --status-waspada-border: #F59E0B;
 
-  --status-siaga-text: #C2410C;
+  --status-siaga-text: #7C2D12;
   --status-siaga-bg: #FFEDD5;
-  --status-siaga-border: #FED7AA;
+  --status-siaga-border: #F97316;
 
-  --status-awas-text: #B91C1C;
+  --status-awas-text: #7F1D1D;
   --status-awas-bg: #FEE2E2;
-  --status-awas-border: #FECACA;
+  --status-awas-border: #EF4444;
 }
 
 :root[data-theme="dark"] {

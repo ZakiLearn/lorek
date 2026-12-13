@@ -105,25 +105,29 @@ function getStatusBadgeStyle(status?: string) {
   const s = (status ?? '').toLowerCase();
   if (s.includes('awas') || s.includes('iv')) {
     return {
-      color: 'var(--text-primary)',
+      color: 'var(--status-awas-text)',
       background: 'var(--status-awas-bg)',
+      border: '1px solid var(--status-awas-border)',
     };
   }
   if (s.includes('siaga') || s.includes('iii')) {
     return {
-      color: 'var(--text-primary)',
+      color: 'var(--status-siaga-text)',
       background: 'var(--status-siaga-bg)',
+      border: '1px solid var(--status-siaga-border)',
     };
   }
   if (s.includes('waspada') || s.includes('ii')) {
     return {
-      color: 'var(--text-primary)',
+      color: 'var(--status-waspada-text)',
       background: 'var(--status-waspada-bg)',
+      border: '1px solid var(--status-waspada-border)',
     };
   }
   return {
-    color: 'var(--text-primary)',
+    color: 'var(--status-normal-text)',
     background: 'var(--status-normal-bg)',
+    border: '1px solid var(--status-normal-border)',
   };
 }
 
@@ -355,15 +359,29 @@ export function SidebarPanel({
         </div>
 
         <div className="panel-controls-stack">
-          <SearchInput
-            value={eventQuery}
-            onChange={setEventQuery}
-            placeholder="Cari gunung, wilayah, atau status..."
-            ariaLabel="Cari kejadian bencana"
-          />
+          <div className="panel-search-sort-row">
+            <SearchInput
+              value={eventQuery}
+              onChange={setEventQuery}
+              placeholder="Cari gunung, wilayah, atau status..."
+              ariaLabel="Cari kejadian bencana"
+            />
+            <select
+              aria-label="Urutkan kejadian"
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as 'newest' | 'highest' | 'lowest')
+              }
+              className="panel-sort-select"
+            >
+              <option value="newest">Terbaru</option>
+              <option value="highest">Tertinggi</option>
+              <option value="lowest">Terendah</option>
+            </select>
+          </div>
 
           <div
-            className="filter-chips-row"
+            className="filter-chips-grid"
             role="group"
             aria-label="Filter jenis kejadian"
           >
@@ -381,19 +399,6 @@ export function SidebarPanel({
                 </button>
               );
             })}
-            <select
-              aria-label="Urutkan kejadian"
-              value={sortBy}
-              onChange={(e) =>
-                setSortBy(e.target.value as 'newest' | 'highest' | 'lowest')
-              }
-              className="filter-chip"
-              style={{ marginLeft: 'auto', paddingRight: '6px' }}
-            >
-              <option value="newest">Terbaru</option>
-              <option value="highest">Tertinggi</option>
-              <option value="lowest">Terendah</option>
-            </select>
           </div>
         </div>
 
@@ -461,7 +466,7 @@ export function SidebarPanel({
 
         {vonas.length > 0 && (
           <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-secondary)' }}>
-            <strong>VONA Terbaru:</strong> {vonas[0].volcano_name} ({vonas[0].cu_code}) —{' '}
+            <strong>VONA Terbaru:</strong> {vonas[0].volcano_name} ({vonas[0].cu_code}) |{' '}
             {vonas[0].issued_utc}
           </div>
         )}
