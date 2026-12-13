@@ -11,4 +11,4 @@ To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` a
 <!-- antislop:end -->
 
 ## Panduan Kontribusi & Alur Kerja
-- Sebelum membuat branch, commit, atau Pull Request, ikuti aturan di [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) (Conventional Commits, larangan push langsung ke `main`, proteksi `.env`/secret, dan aturan wording UI KTK §8 / F-16).
+- Sebelum membuat branch, commit, atau Pull Request, ikuti aturan di [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) (Conventional Commits, larangan push langsung ke `main`, proteksi `.env`/secret, dan aturan wording UI KTK Bagian 8 / F-16).

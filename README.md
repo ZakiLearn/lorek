@@ -69,19 +69,19 @@ lorek/
 
 ---
 
-## Audit Keamanan & Pengujian (KTK §7.2)
+## Audit Keamanan & Pengujian (KTK Bagian 7.2)
 
 | Pemeriksaan | Perintah | Hasil (13 Desember 2026) |
 |---|---|---|
 | **Dependensi Backend** | `pip-audit -r requirements.txt` | **0 vulnerabilities** (`No known vulnerabilities found`) |
 | **Dependensi Frontend** | `npm audit --package-lock-only --omit=dev` | **0 vulnerabilities** (`found 0 vulnerabilities`) |
 | **Pemindaian Secret Git** | GitHub Actions `gitleaks detect --source . --redact` | **0 secrets leaked** (lolos otomatis di setiap push/PR `main`) |
-| **Pengujian Otomatis API** | `python -m pytest tests/ -v` | **12/12 passed** |
+| **Pengujian Otomatis API** | `python -m pytest tests/ -v` | **13/13 passed** |
 | **Endpoint Live HTTPS** | `GET https://lorek.solve.my.id/api/v1/health` | `200 OK` (`{"status":"ok","magma_mode":"live","db_connected":true}`) |
 
 ---
 
-## Daftar Komponen, Versi, Sumber, & Lisensi (P&K §6.5, KTK §10.7)
+## Daftar Komponen, Versi, Sumber, & Lisensi (P&K Bagian 6.5, KTK Bagian 10.7)
 
 ### Backend & Preprocessing (Python 3.12)
 | Komponen | Versi | Peran | Sumber | Lisensi |
@@ -121,11 +121,11 @@ lorek/
 
 ---
 
-## Atribusi & Kepatuhan (KTK §8 & §9)
+## Atribusi & Kepatuhan (KTK Bagian 8 & Bagian 9)
 
 - **Data kebencanaan:** MAGMA Indonesia, PVMBG
 - **Data KRB:** Sumber KRB: Badan Geologi/PVMBG via API MAGMA
 - **Data peta & batas desa:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0)
 - **Geocoding titik evakuasi BPBD:** Geocoding © OpenStreetMap contributors (ODbL), via Nominatim (`nominatim.openstreetmap.org`)
-- **Asisten AI (KTK §9):**
+- **Asisten AI (KTK Bagian 9):**
   - **Antigravity (Google DeepMind)** — digunakan untuk perancangan arsitektur & rencana kerja, penulisan & refactoring kode backend FastAPI/adapter MAGMA/skrip preprocessing GIS, peninjauan kode frontend, pembuatan test otomatis, dan audit kepatuhan/dokumentasi dengan verifikasi dan pengujian penuh oleh tim.
