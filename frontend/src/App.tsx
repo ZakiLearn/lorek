@@ -8,12 +8,18 @@ import { useEvents } from './hooks/useEvents';
 import { useNearbyAnalysis } from './hooks/useNearbyAnalysis';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminPanelPage } from './pages/AdminPanelPage';
-import type { DisasterEvent, Village } from './types/lorek';
+import type {
+  DisasterEvent,
+  EvacuationPoint,
+  Village,
+} from './types/lorek';
 
 function DashboardPage() {
   const { data: eventsData, isLoading: eventsLoading, refetch } = useEvents();
   const [selectedEvent, setSelectedEvent] = useState<DisasterEvent | null>(null);
   const [selectedVillage, setSelectedVillage] = useState<Village | null>(null);
+  const [selectedEvacPoint, setSelectedEvacPoint] =
+    useState<EvacuationPoint | null>(null);
   const [radiusKm, setRadiusKm] = useState<number>(10);
 
   const normalizedEvents = useMemo<DisasterEvent[]>(() => {
@@ -66,6 +72,7 @@ function DashboardPage() {
   const handleSelectEvent = (ev: DisasterEvent) => {
     setSelectedEvent(ev);
     setSelectedVillage(null);
+    setSelectedEvacPoint(null);
     setRadiusKm(10);
   };
 
@@ -102,11 +109,13 @@ function DashboardPage() {
         <DisasterMap
           events={normalizedEvents}
           selectedEvent={selectedEvent}
+          selectedEvacPoint={selectedEvacPoint}
           villages={analysis?.villages ?? []}
           evacuationPoints={analysis?.evacuation_points ?? []}
           radiusKm={radiusKm}
           onSelectEvent={handleSelectEvent}
           onSelectVillage={setSelectedVillage}
+          onSelectEvacPoint={setSelectedEvacPoint}
         />
 
         <SidebarPanel
@@ -120,6 +129,8 @@ function DashboardPage() {
           isAnalysisLoading={analysisLoading}
           selectedVillage={selectedVillage}
           onSelectVillage={setSelectedVillage}
+          selectedEvacPoint={selectedEvacPoint}
+          onSelectEvacPoint={setSelectedEvacPoint}
         />
       </main>
 

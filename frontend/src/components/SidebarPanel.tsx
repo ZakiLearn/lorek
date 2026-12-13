@@ -21,6 +21,8 @@ interface SidebarPanelProps {
   isAnalysisLoading: boolean;
   selectedVillage: Village | null;
   onSelectVillage: (v: Village | null) => void;
+  selectedEvacPoint?: EvacuationPoint | null;
+  onSelectEvacPoint?: (ep: EvacuationPoint) => void;
 }
 
 const USER_RADII = [5, 10, 15, 20];
@@ -174,6 +176,8 @@ export function SidebarPanel({
   isAnalysisLoading,
   selectedVillage,
   onSelectVillage,
+  selectedEvacPoint,
+  onSelectEvacPoint,
 }: SidebarPanelProps) {
   const [activeTab, setActiveTab] = useState<'villages' | 'evac'>('villages');
   const [filterType, setFilterType] = useState<'all' | EventType>('all');
@@ -776,19 +780,59 @@ export function SidebarPanel({
                 </div>
               ) : (
                 <div className="result-list">
-                  {filteredEvacPoints.map((ep: EvacuationPoint) => (
-                    <div key={ep.id} className="result-item">
-                      <div style={{ fontWeight: 600, fontSize: '12px' }}>
-                        {ep.nama} ({ep.distance_km} km)
+                  {filteredEvacPoints.map((ep: EvacuationPoint) => {
+                    const isSelected = selectedEvacPoint?.id === ep.id;
+                    const osmUrl = `https://www.openstreetmap.org/?mlat=${ep.lintang}&mlon=${ep.bujur}#map=16/${ep.lintang}/${ep.bujur}`;
+                    return (
+                      <div
+                        key={ep.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => onSelectEvacPoint?.(ep)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onSelectEvacPoint?.(ep);
+                          }
+                        }}
+                        className={`result-item ${isSelected ? 'is-selected' : ''}`}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'flex-start',
+                            gap: '8px',
+                          }}
+                        >
+                          <span style={{ fontWeight: 600, fontSize: '12px' }}>
+                            {ep.nama} ({ep.distance_km} km)
+                          </span>
+                          <a
+                            href={osmUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                              fontSize: '11px',
+                              color: 'var(--accent-primary)',
+                              textDecoration: 'none',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            Buka di OSM &nearr;
+                          </a>
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                          {formatEvacJenis(ep.jenis)} &middot; {ep.krb_label}
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          Sumber: {ep.sumber}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                        {formatEvacJenis(ep.jenis)} &middot; {ep.krb_label}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        Sumber: {ep.sumber}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
