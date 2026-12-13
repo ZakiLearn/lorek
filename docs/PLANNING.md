@@ -12,7 +12,7 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 | **Frontend, Peta & Video Demo** | **Abyan** | `feat/ui-*` | `/frontend` (React + Vite + **Leaflet langsung**), peta se-Indonesia, panel desa + **ekspor CSV**, titik evakuasi terdekat, halaman Admin CRUD, kepatuhan label/disclaimer, `npm audit`, **video demo**. |
 
 **Aturan Kerja Paralel:**
-1. Kontrak JSON antara `/frontend` dan `/api` mengacu penuh ke [ARCHITECTURE.md](ARCHITECTURE.md) §4.
+1. Kontrak JSON antara `/frontend` dan `/api` mengacu penuh ke [ARCHITECTURE.md](ARCHITECTURE.md) Bagian 4.
 2. Sebelum docs API MAGMA keluar (atau saat dev), backend berjalan dengan `USE_MOCK_MAGMA=true` agar frontend tidak perlu menunggu.
 3. Branch `main` dilindungi (**dilarang push langsung ke `main`**) dan harus selalu bisa di-build; ikuti alur PR + preview Vercel di [CONTRIBUTING.md](CONTRIBUTING.md). Jangan pernah commit `.env`, `data-riset/`, atau `*.osm.pbf`.
 
@@ -62,7 +62,7 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 
 #### Phase D — Geocoding BPBD (Nominatim OSM) & Ekspor CSV
 - **Backend (Ridwan):**
-  - [x] Ekstrak fakta dokumen resmi BPBD Jateng & DIY ([PRD.md](PRD.md) §9.1.3a) ke CSV input (`nama, alamat, desa, kecamatan, kabupaten, sumber`).
+  - [x] Ekstrak fakta dokumen resmi BPBD Jateng & DIY ([PRD.md](PRD.md) Bagian 9.1.3a) ke CSV input (`nama, alamat, desa, kecamatan, kabupaten, sumber`).
   - [x] Jalankan `scripts/geocode_bpbd.py` via **Nominatim OSM** (maks `1 req/detik`, `User-Agent: lorek-hackathon`, cache lokal, output `lat, lon, status` [`ketemu`/`meleset ke desa`/`tidak ketemu`], `lokasi_perkiraan=true`).
   - [x] Cek manual hasil geocoding di peta OSM (**dilarang** ambil koordinat dari Google Maps atau AI tanpa verifikasi), simpan `data/titik_evakuasi_bpbd.csv`, jalankan `seed_db.py`, lalu jalankan `scripts/fetch_krb.py` (`/api/public/geohazard/my-location?lat=&lng=` sekali untuk setiap titik evakuasi dan centroid desa dengan jeda & cache) untuk mengisi kolom `krb_level` dan `krb_gunung` di tabel `villages` dan `evacuation_points`. *(Catatan: `data/titik_evakuasi_bpbd.csv` memuat `osm_review_url` untuk spot-check manual sebelum final.)*
 - **Frontend (Abyan):**
@@ -96,7 +96,7 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 - **Backend (Ridwan):**
   - [x] Jalankan `pip-audit`, simpan hasilnya untuk dokumentasi (`0 vulnerabilities`).
   - [x] Cek riwayat Git dengan `gitleaks` (pastikan 0 kredensial/token bocor — terverifikasi lewat GitHub Actions CI).
-  - [x] Lengkapi daftar komponen + versi + lisensi backend & dataset ([PRD.md](PRD.md) §12 & [README.md](../README.md)).
+  - [x] Lengkapi daftar komponen + versi + lisensi backend & dataset ([PRD.md](PRD.md) Bagian 12 & [README.md](../README.md)).
 - **Frontend (Abyan):**
   - [x] Jalankan `npm audit`, simpan hasilnya untuk dokumentasi (`0 vulnerabilities`).
   - [x] Review seluruh teks UI: pastikan tidak ada kata *"desa terdampak"*, *"aman"*, *"tidak aman"*, tidak ada label bahaya buatan, tidak ada perintah evakuasi, dan tidak ada logo PVMBG/ESDM.
@@ -105,5 +105,5 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 - **Tim (Ridwan & Abyan):**
   - [ ] Susun **laporan karya** (menggantikan video demo — diperbolehkan memilih salah satu) sebelum batas pengumpulan 14 Des 2026.
 - **Bersama:**
-  - [x] Lengkapi [README.md](../README.md) (hasil `pip-audit` & `npm audit`, daftar komponen/versi/lisensi, serta daftar asisten AI + kegunaan sesuai KTK §9).
-  - [ ] Periksa ulang Checklist Hasil Karya ([PRD.md](PRD.md) §14) dan **submit sebelum 14 Desember 2026**.
+  - [x] Lengkapi [README.md](../README.md) (hasil `pip-audit` & `npm audit`, daftar komponen/versi/lisensi, serta daftar asisten AI + kegunaan sesuai KTK Bagian 9).
+  - [ ] Periksa ulang Checklist Hasil Karya ([PRD.md](PRD.md) Bagian 14) dan **submit sebelum 14 Desember 2026**.
