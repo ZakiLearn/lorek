@@ -1,12 +1,26 @@
 import type {
   AdminEvacuationPoint,
   AuthToken,
-  EvacuationPoint,
   EvacuationPointCreate,
   EvacuationPointUpdate,
   EventsResponse,
   NearbyAnalysisResponse,
 } from '../types/lorek';
+
+const CACHE_TTL_MS = 60_000; // 60 detik (patuh KTK: wajib cache & tanpa polling < 3 detik)
+
+interface CacheEntry<T> {
+  data: T;
+  fetchedAt: number;
+}
+
+let eventsCache: CacheEntry<EventsResponse> | null = null;
+let evacPointsCache: CacheEntry<AdminEvacuationPoint[]> | null = null;
+const nearbyCache = new Map<string, CacheEntry<NearbyAnalysisResponse>>();
+
+function isFresh<T>(entry: CacheEntry<T> | null | undefined): entry is CacheEntry<T> {
+  return Boolean(entry && Date.now() - entry.fetchedAt < CACHE_TTL_MS);
+}
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
@@ -18,8 +32,13 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const apiClient = {
-  async getEvents(signal?: AbortSignal): Promise<EventsResponse> {
-    return fetchJson<EventsResponse>('/api/v1/events', { signal });
+  async getEvents(signal?: AbortSignal, force = false): Promise<EventsResponse> {
+    if (!force && isFresh(eventsCache)) {
+      return eventsCache.data;
+    }
+    const data = await fetchJson<EventsResponse>('/api/v1/events', { signal });
+    eventsCache = { data, fetchedAt: Date.now() };
+    return data;
   },
 
   async getNearbyAnalysis(
@@ -32,18 +51,36 @@ export const apiClient = {
     },
     signal?: AbortSignal
   ): Promise<NearbyAnalysisResponse> {
+    const key = `${params.lat.toFixed(5)},${params.lon.toFixed(5)},${params.radius_km}`;
+    const cached = nearbyCache.get(key);
+    if (isFresh(cached)) {
+      return cached.data;
+    }
     const qs = new URLSearchParams({
       lat: String(params.lat),
       lon: String(params.lon),
       radius_km: String(params.radius_km),
     });
-    return fetchJson<NearbyAnalysisResponse>(`/api/v1/analysis/nearby?${qs}`, {
-      signal,
-    });
+    const data = await fetchJson<NearbyAnalysisResponse>(
+      `/api/v1/analysis/nearby?${qs}`,
+      { signal }
+    );
+    nearbyCache.set(key, { data, fetchedAt: Date.now() });
+    return data;
   },
 
-  async getEvacuationPoints(signal?: AbortSignal): Promise<EvacuationPoint[]> {
-    return fetchJson<EvacuationPoint[]>('/api/v1/evacuation-points', { signal });
+  async getEvacuationPoints(
+    signal?: AbortSignal
+  ): Promise<AdminEvacuationPoint[]> {
+    if (isFresh(evacPointsCache)) {
+      return evacPointsCache.data;
+    }
+    const data = await fetchJson<AdminEvacuationPoint[]>(
+      '/api/v1/evacuation-points',
+      { signal }
+    );
+    evacPointsCache = { data, fetchedAt: Date.now() };
+    return data;
   },
 
   async login(email: string, password: string): Promise<AuthToken> {
@@ -58,23 +95,32 @@ export const apiClient = {
   async listAdminEvacuationPoints(
     signal?: AbortSignal
   ): Promise<AdminEvacuationPoint[]> {
-    return fetchJson<AdminEvacuationPoint[]>('/api/v1/evacuation-points', {
-      signal,
-    });
+    return this.getEvacuationPoints(signal);
   },
 
   async createEvacuationPoint(
     token: string,
     payload: EvacuationPointCreate
   ): Promise<AdminEvacuationPoint> {
-    return fetchJson<AdminEvacuationPoint>('/api/v1/admin/evacuation-points', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
+    const created = await fetchJson<AdminEvacuationPoint>(
+      '/api/v1/admin/evacuation-points',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (evacPointsCache) {
+      evacPointsCache = {
+        data: [created, ...evacPointsCache.data],
+        fetchedAt: Date.now(),
+      };
+    }
+    nearbyCache.clear();
+    return created;
   },
 
   async updateEvacuationPoint(
@@ -82,7 +128,7 @@ export const apiClient = {
     id: string,
     payload: EvacuationPointUpdate
   ): Promise<AdminEvacuationPoint> {
-    return fetchJson<AdminEvacuationPoint>(
+    const updated = await fetchJson<AdminEvacuationPoint>(
       `/api/v1/admin/evacuation-points/${id}`,
       {
         method: 'PATCH',
@@ -93,6 +139,16 @@ export const apiClient = {
         body: JSON.stringify(payload),
       }
     );
+    if (evacPointsCache) {
+      evacPointsCache = {
+        data: evacPointsCache.data.map((item) =>
+          item.id === id ? updated : item
+        ),
+        fetchedAt: Date.now(),
+      };
+    }
+    nearbyCache.clear();
+    return updated;
   },
 
   async deleteEvacuationPoint(token: string, id: string): Promise<void> {
@@ -106,6 +162,12 @@ export const apiClient = {
       const text = await res.text().catch(() => res.statusText);
       throw new Error(text || `HTTP ${res.status}`);
     }
+    if (evacPointsCache) {
+      evacPointsCache = {
+        data: evacPointsCache.data.filter((item) => item.id !== id),
+        fetchedAt: Date.now(),
+      };
+    }
+    nearbyCache.clear();
   },
 };
-
