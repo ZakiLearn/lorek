@@ -484,7 +484,9 @@ export function AdminPanelPage() {
                 style={{
                   padding: '7px 10px',
                   borderRadius: '6px',
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--border-strong, #d1d5db)',
+                  backgroundColor: 'var(--bg-surface, #ffffff)',
+                  color: 'var(--text-primary, #111827)',
                   fontSize: '13px',
                   minWidth: '220px',
                 }}
@@ -497,7 +499,9 @@ export function AdminPanelPage() {
                 style={{
                   padding: '7px 10px',
                   borderRadius: '6px',
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--border-strong, #d1d5db)',
+                  backgroundColor: 'var(--bg-surface, #ffffff)',
+                  color: 'var(--text-primary, #111827)',
                   fontSize: '13px',
                 }}
               >

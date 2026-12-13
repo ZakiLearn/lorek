@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { applyTheme, getInitialTheme, type ThemeMode } from '../utils/theme';
 import {
   ArrowUpRight,
   ChevronRight,
@@ -70,6 +71,7 @@ const adminShellStyles = `
   }
 
   .admin-app-shell[data-theme="dark"] {
+    color-scheme: dark;
     --bg-main: #18181b;
     --bg-sidebar: #18181b;
     --bg-surface: rgba(9, 9, 11, 0.55);
@@ -480,7 +482,11 @@ export function AdminShell({ onLogout, children }: AdminShellProps) {
   const navigate = useNavigate();
   const [desktopOpen, setDesktopOpen] = React.useState(true);
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [theme, setTheme] = React.useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = React.useState<ThemeMode>(getInitialTheme);
+
+  React.useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
   const [userMenuOpen, setUserMenuOpen] = React.useState(false);
   const menuRef = React.useRef<HTMLDivElement>(null);
 
