@@ -1,5 +1,7 @@
-import { RefreshCw, ShieldAlert } from 'lucide-react';
+import { Moon, RefreshCw, ShieldAlert, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { applyTheme, getInitialTheme, type ThemeMode } from '../utils/theme';
 
 interface TopBarProps {
   updatedAt?: string;
@@ -32,6 +34,16 @@ export function TopBar({
   isLoading,
   onRefresh,
 }: TopBarProps) {
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
   return (
     <header
       style={{
@@ -120,6 +132,29 @@ export function TopBar({
         >
           <RefreshCw size={14} />
           <span className="topbar-refresh-text">Muat Ulang</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={
+            theme === 'light' ? 'Aktifkan mode gelap' : 'Aktifkan mode terang'
+          }
+          title={theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '32px',
+            height: '32px',
+            background: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            border: '1px solid var(--border-strong)',
+            borderRadius: '6px',
+            cursor: 'pointer',
+          }}
+        >
+          {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
         </button>
 
         <Link

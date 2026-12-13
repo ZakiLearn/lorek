@@ -476,7 +476,9 @@ export function AdminPanelPage() {
                 style={{
                   padding: '7px 10px',
                   borderRadius: '6px',
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--border-strong, #d1d5db)',
+                  backgroundColor: 'var(--bg-surface, #ffffff)',
+                  color: 'var(--text-primary, #111827)',
                   fontSize: '13px',
                   minWidth: '220px',
                 }}
@@ -489,7 +491,9 @@ export function AdminPanelPage() {
                 style={{
                   padding: '7px 10px',
                   borderRadius: '6px',
-                  border: '1px solid #d1d5db',
+                  border: '1px solid var(--border-strong, #d1d5db)',
+                  backgroundColor: 'var(--bg-surface, #ffffff)',
+                  color: 'var(--text-primary, #111827)',
                   fontSize: '13px',
                 }}
               >
@@ -711,8 +715,9 @@ export function AdminPanelPage() {
                             display: 'inline-block',
                             padding: '2px 8px',
                             borderRadius: '999px',
-                            backgroundColor: '#f3f4f6',
-                            color: '#374151',
+                            backgroundColor: 'var(--bg-subtle, #f3f4f6)',
+                            color: 'var(--text-secondary, #374151)',
+                            border: '1px solid var(--border-default, transparent)',
                             fontSize: '12px',
                           }}
                         >
@@ -726,15 +731,16 @@ export function AdminPanelPage() {
                               display: 'inline-block',
                               padding: '2px 8px',
                               borderRadius: '999px',
-                              backgroundColor: '#fef3c7',
-                              color: '#92400e',
+                              backgroundColor: 'var(--status-waspada-bg, #fef3c7)',
+                              color: 'var(--status-waspada-text, #92400e)',
+                              border: '1px solid var(--status-waspada-border, transparent)',
                               fontSize: '12px',
                             }}
                           >
                             {pt.krb_label}
                           </span>
                         ) : (
-                          <span style={{ color: '#9ca3af' }}>-</span>
+                          <span style={{ color: 'var(--text-muted, #9ca3af)' }}>-</span>
                         )}
                       </td>
                       <td
@@ -795,7 +801,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '4px 8px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--border-strong, #d1d5db)',
+                    backgroundColor: 'var(--bg-surface, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     fontSize: '13px',
                   }}
                 >
@@ -814,8 +822,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '5px 10px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-strong, #d1d5db)',
+                    backgroundColor: 'var(--bg-surface, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
                     opacity: currentPage <= 1 ? 0.5 : 1,
                   }}
@@ -832,8 +841,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '5px 10px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-strong, #d1d5db)',
+                    backgroundColor: 'var(--bg-surface, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
                     opacity: currentPage >= totalPages ? 0.5 : 1,
                   }}
