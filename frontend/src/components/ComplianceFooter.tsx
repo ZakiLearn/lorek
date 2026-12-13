@@ -21,7 +21,8 @@ export function ComplianceFooter() {
       </span>
       <span>
         &copy; OpenStreetMap contributors (ODbL 1.0) &middot; Geocoding &copy;
-        OpenStreetMap contributors (ODbL), via Nominatim
+        OpenStreetMap contributors (ODbL), via Nominatim &middot; Sumber KRB:
+        Badan Geologi/PVMBG via API MAGMA
       </span>
     </footer>
   );
