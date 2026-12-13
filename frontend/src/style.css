@@ -704,6 +704,50 @@ button.result-item:hover {
   background: var(--bg-surface);
 }
 
+.sidebar-loading-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.sidebar-loading-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.lorek-spin {
+  animation: lorek-spin 0.9s linear infinite;
+  flex-shrink: 0;
+}
+
+.skeleton-card {
+  height: 54px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  animation: lorek-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lorek-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lorek-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .radius-btn,
 .tab-btn {
   padding: 6px 10px;

@@ -1,4 +1,4 @@
-import { ExternalLink, Search, X } from 'lucide-react';
+import { ExternalLink, Loader2, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type {
   DisasterEvent,
@@ -13,8 +13,10 @@ import type {
 interface SidebarPanelProps {
   events: DisasterEvent[];
   vonas: VonaNotice[];
+  isEventsLoading?: boolean;
   selectedEvent: DisasterEvent | null;
   onSelectEvent: (ev: DisasterEvent) => void;
+  onClearSelection?: () => void;
   radiusKm: number;
   onChangeRadius: (km: number) => void;
   analysis: NearbyAnalysisResponse | null;
@@ -22,7 +24,7 @@ interface SidebarPanelProps {
   selectedVillage: Village | null;
   onSelectVillage: (v: Village | null) => void;
   selectedEvacPoint?: EvacuationPoint | null;
-  onSelectEvacPoint?: (ep: EvacuationPoint) => void;
+  onSelectEvacPoint?: (ep: EvacuationPoint | null) => void;
 }
 
 const USER_RADII = [5, 10, 15, 20];
@@ -168,8 +170,10 @@ function exportVillagesCsv(villages: Village[], radiusKm: number) {
 export function SidebarPanel({
   events,
   vonas,
+  isEventsLoading = false,
   selectedEvent,
   onSelectEvent,
+  onClearSelection,
   radiusKm,
   onChangeRadius,
   analysis,
@@ -406,7 +410,18 @@ export function SidebarPanel({
           </div>
         </div>
 
-        {filteredEvents.length === 0 ? (
+        {isEventsLoading && events.length === 0 ? (
+          <div className="sidebar-loading-wrap" role="status" aria-live="polite">
+            <div className="sidebar-loading-header">
+              <Loader2 size={14} className="lorek-spin" aria-hidden="true" />
+              <span>Memuat data kejadian dari MAGMA Indonesia...</span>
+            </div>
+            <div className="skeleton-card" />
+            <div className="skeleton-card" />
+            <div className="skeleton-card" />
+            <div className="skeleton-card" />
+          </div>
+        ) : filteredEvents.length === 0 ? (
           <div className="panel-empty-state">
             <p className="panel-empty-text">
               Tidak ada kejadian yang cocok dengan pencarian atau filter.
@@ -479,8 +494,34 @@ export function SidebarPanel({
       {/* Detail Kejadian & Kontrol Radius */}
       {selectedEvent && (
         <div className="sidebar-section">
-          <div className="section-title" style={{ marginBottom: '6px' }}>
-            Detail &amp; Radius Analisis
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '8px',
+              marginBottom: '6px',
+            }}
+          >
+            <span className="section-title">Detail &amp; Radius Analisis</span>
+            {onClearSelection && (
+              <button
+                type="button"
+                onClick={onClearSelection}
+                className="panel-reset-btn"
+                aria-label="Tutup detail kejadian dan bersihkan pilihan peta"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '2px 8px',
+                  fontSize: '11px',
+                }}
+              >
+                <X size={12} aria-hidden="true" />
+                Tutup
+              </button>
+            )}
           </div>
 
           {selectedEvent.type === 'volcano' && (() => {

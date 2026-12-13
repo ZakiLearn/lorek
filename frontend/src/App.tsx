@@ -70,10 +70,38 @@ function DashboardPage() {
   }, [eventsData]);
 
   const handleSelectEvent = (ev: DisasterEvent) => {
+    if (selectedEvent?.id === ev.id) {
+      setSelectedEvent(null);
+      setSelectedVillage(null);
+      setSelectedEvacPoint(null);
+      return;
+    }
     setSelectedEvent(ev);
     setSelectedVillage(null);
     setSelectedEvacPoint(null);
     setRadiusKm(10);
+  };
+
+  const handleSelectVillage = (v: Village | null) => {
+    if (v && selectedVillage?.kode === v.kode) {
+      setSelectedVillage(null);
+      return;
+    }
+    setSelectedVillage(v);
+  };
+
+  const handleSelectEvacPoint = (ep: EvacuationPoint | null) => {
+    if (ep && selectedEvacPoint?.id === ep.id) {
+      setSelectedEvacPoint(null);
+      return;
+    }
+    setSelectedEvacPoint(ep);
+  };
+
+  const handleClearSelection = () => {
+    setSelectedEvent(null);
+    setSelectedVillage(null);
+    setSelectedEvacPoint(null);
   };
 
   const eventAnalysisParams = useMemo(() => {
@@ -133,23 +161,25 @@ function DashboardPage() {
           evacuationPoints={analysis?.evacuation_points ?? []}
           radiusKm={radiusKm}
           onSelectEvent={handleSelectEvent}
-          onSelectVillage={setSelectedVillage}
-          onSelectEvacPoint={setSelectedEvacPoint}
+          onSelectVillage={handleSelectVillage}
+          onSelectEvacPoint={handleSelectEvacPoint}
         />
 
         <SidebarPanel
           events={normalizedEvents}
           vonas={eventsData?.vonas ?? []}
+          isEventsLoading={eventsLoading}
           selectedEvent={selectedEvent}
           onSelectEvent={handleSelectEvent}
+          onClearSelection={handleClearSelection}
           radiusKm={radiusKm}
           onChangeRadius={setRadiusKm}
           analysis={analysis}
           isAnalysisLoading={analysisLoading}
           selectedVillage={selectedVillage}
-          onSelectVillage={setSelectedVillage}
+          onSelectVillage={handleSelectVillage}
           selectedEvacPoint={selectedEvacPoint}
-          onSelectEvacPoint={setSelectedEvacPoint}
+          onSelectEvacPoint={handleSelectEvacPoint}
         />
       </main>
 
