@@ -1,6 +1,6 @@
 # Catatan Review & Sinkronisasi Frontend ↔ Backend (LOREK)
 
-Tanggal review: 11 Desember 2026 (berdasarkan merge `zakiWork` ke `main` vs [PLANNING.md](PLANNING.md) & [ARCHITECTURE.md](ARCHITECTURE.md) §4 v0.4).
+Tanggal review: 11 Desember 2026 (berdasarkan merge `zakiWork` ke `main` vs [PLANNING.md](PLANNING.md) & [ARCHITECTURE.md](ARCHITECTURE.md) Bagian 4 v0.4).
 
 ---
 
@@ -17,7 +17,7 @@ Tanggal review: 11 Desember 2026 (berdasarkan merge `zakiWork` ke `main` vs [PLA
 
 ### Must fix
 
-1. **Selaraskan kontrak API dashboard publik ke [ARCHITECTURE.md](ARCHITECTURE.md) §4 (v0.4)**
+1. **Selaraskan kontrak API dashboard publik ke [ARCHITECTURE.md](ARCHITECTURE.md) Bagian 4 (v0.4)**
    - **File:** `frontend/src/types/lorek.ts`, `frontend/src/api/client.ts`, `frontend/src/components/DisasterMap.tsx`
    - **Masalah:**
      - `GET /api/v1/events` mengembalikan `{ source, disclaimer, fetched_at, is_stale, earthquakes[], volcanoes[], ground_movements[], vonas[] }` — bukan `{ updated_at, events[] }`. Akibatnya halaman utama menampilkan `0` kejadian dan `Pembaruan: -`.

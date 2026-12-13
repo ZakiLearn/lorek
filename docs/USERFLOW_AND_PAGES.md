@@ -160,7 +160,7 @@ LOREK terdiri dari **3 halaman utama** agar navigasi ringkas, fokus, dan mudah d
 ### Halaman 2: Login Admin (`/admin/login`)
 
 **Pengguna:** Admin Data / Operator BPBD berwenang.  
-**Fungsi PRD:** F-11, KTK §7.1.
+**Fungsi PRD:** F-11, KTK Bagian 7.1.
 
 #### A. Anatomi & Komponen
 1. **Header Ringkas:** Nama **LOREK — Portal Admin Data** + tombol *"Kembali ke Peta Publik"*.
@@ -181,7 +181,7 @@ LOREK terdiri dari **3 halaman utama** agar navigasi ringkas, fokus, dan mudah d
 ### Halaman 3: Manajemen Titik Evakuasi (`/admin`)
 
 **Pengguna:** Admin Data (terautentikasi; tanpa token valid langsung redirect ke `/admin/login`).  
-**Fungsi PRD:** F-12, F-13 (tanpa unggah berkas), KTK §7.1.
+**Fungsi PRD:** F-12, F-13 (tanpa unggah berkas), KTK Bagian 7.1.
 
 #### A. Anatomi & Komponen
 1. **Top Bar Admin:** Nama **LOREK Admin**, tautan *"Lihat Peta Publik"*, info email admin aktif, dan tombol **Keluar (Logout)**.

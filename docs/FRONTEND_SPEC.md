@@ -29,7 +29,7 @@ Dokumen ini adalah acuan lengkap bagi **Abyan (Frontend)** untuk membangun `/fro
 
 ## 2. Arsitektur Alur Data Statis Lokal (*Local-First*)
 
-Semua komponen UI hanya memanggil satu pintu (`src/api/client.ts`) dengan kontrak TypeScript yang sama persis dengan `ARCHITECTURE.md` §4 agar transisi ke backend tidak memerlukan refactor UI.
+Semua komponen UI hanya memanggil satu pintu (`src/api/client.ts`) dengan kontrak TypeScript yang sama persis dengan `ARCHITECTURE.md` Bagian 4 agar transisi ke backend tidak memerlukan refactor UI.
 
 ```text
 [ Komponen UI & Peta Leaflet ]
