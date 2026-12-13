@@ -41,8 +41,8 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
   - [x] Implementasi `magma_adapter.py` mode `USE_MOCK_MAGMA=true` (fixture JSON realistis) + `GET /api/v1/events` dan `GET /api/v1/evacuation-points`.
   - [x] Implementasi `GET /api/v1/analysis/nearby` (bounding-box + Haversine Python `math`, tanpa `Shapely`).
 - **Frontend (Abyan):**
-  - [ ] Tampilkan peta Leaflet se-Indonesia dengan marker gempa bumi (`berpotensi_tsunami`), gunung api (status, VAR, VEN, VONA), serta gerakan tanah berkoordinat (gerakan tanah dengan koordinat `null` ditampilkan di daftar saja), tanpa logo PVMBG/ESDM.
-  - [ ] Implementasi klik kejadian → tampilkan lingkaran radius bantu (`5`, `10`, `15`, `20` km berlabel *"Radius analisis pengguna, bukan radius rekomendasi resmi PVMBG"*), tampilkan teks rekomendasi resmi PVMBG apa adanya + tanggal laporan (beserta catatan sektoral Merapi), dan panggil `/api/v1/analysis/nearby`.
+  - [x] Tampilkan peta Leaflet se-Indonesia dengan marker gempa bumi (`berpotensi_tsunami`), gunung api (status, VAR, VEN, VONA), serta gerakan tanah berkoordinat (gerakan tanah dengan koordinat `null` ditampilkan di daftar saja), tanpa logo PVMBG/ESDM.
+  - [x] Implementasi klik kejadian → tampilkan lingkaran radius bantu (`5`, `10`, `15`, `20` km berlabel *"Radius analisis pengguna, bukan radius rekomendasi resmi PVMBG"*), tampilkan teks rekomendasi resmi PVMBG apa adanya + tanggal laporan (beserta catatan sektoral Merapi), dan panggil `/api/v1/analysis/nearby`.
   - [x] Tampilkan catatan *"Data desa belum tersedia untuk wilayah ini"* untuk kejadian di luar Jateng + DIY.
   - [x] Pastikan frontend **tidak melakukan polling `< 3` detik** (pakai interval `≥ 60` detik atau muat ulang manual).
 - *Target Phase B:* Klik kejadian di peta mock langsung menampilkan daftar desa dan titik evakuasi terdekat `< 1 detik` di lokal.
@@ -52,9 +52,9 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
   - [x] Petakan endpoint & field API MAGMA asli ([docs/api-magma.md](api-magma.md)) ke `magma_adapter.py`: `/api/v2/volcano/list`, `/api/v2/volcano/list/status-date`, `/api/v2/volcano/var`, `/api/v2/volcano/ven`, `/api/v2/volcano/vona`, `/api/v2/earthquake-tsunami`, dan `/api/v2/ground-movement` (tanpa fallback daftar gunung manual).
   - [x] Simpan token di `magma_token` dan pakai sampai `expired_at` atau respons `401` (login ulang maksimal 1 kali per jam; **jangan** log URL login); aktifkan `magma_cache` (TTL 1–2 menit, aman di bawah batas `60/menit` & `5.000/hari`) serta flag `is_stale`.
 - **Frontend (Abyan):**
-  - [ ] Rapikan panel daftar desa (nama, kecamatan, kabupaten, provinsi, jarak, label KRB netral) dan panel titik evakuasi terdekat (lengkap dengan jenis, label KRB netral, & sumber per titik).
+  - [x] Rapikan panel daftar desa (nama, kecamatan, kabupaten, provinsi, jarak, label KRB netral) dan panel titik evakuasi terdekat (lengkap dengan jenis, label KRB netral, & sumber per titik).
 - **Sync Check 1 (Malam Hari 1):**
-  - [ ] Buka PR untuk `feat/api-*` dan `feat/ui-*` → review singkat rekan tim & uji preview deploy Vercel ([CONTRIBUTING.md](CONTRIBUTING.md)) → squash merge ke `main`, lalu uji integrasi lokal ujung-ke-ujung (`/frontend` ↔ `/api` ↔ Neon).
+  - [x] Buka PR untuk `feat/api-*` dan `feat/ui-*` → review singkat rekan tim & uji preview deploy Vercel ([CONTRIBUTING.md](CONTRIBUTING.md)) → squash merge ke `main`, lalu uji integrasi lokal ujung-ke-ujung (`/frontend` ↔ `/api` ↔ Neon).
 
 ---
 
@@ -66,9 +66,9 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
   - [x] Jalankan `scripts/geocode_bpbd.py` via **Nominatim OSM** (maks `1 req/detik`, `User-Agent: lorek-hackathon`, cache lokal, output `lat, lon, status` [`ketemu`/`meleset ke desa`/`tidak ketemu`], `lokasi_perkiraan=true`).
   - [x] Cek manual hasil geocoding di peta OSM (**dilarang** ambil koordinat dari Google Maps atau AI tanpa verifikasi), simpan `data/titik_evakuasi_bpbd.csv`, jalankan `seed_db.py`, lalu jalankan `scripts/fetch_krb.py` (`/api/public/geohazard/my-location?lat=&lng=` sekali untuk setiap titik evakuasi dan centroid desa dengan jeda & cache) untuk mengisi kolom `krb_level` dan `krb_gunung` di tabel `villages` dan `evacuation_points`. *(Catatan: `data/titik_evakuasi_bpbd.csv` memuat `osm_review_url` untuk spot-check manual sebelum final.)*
 - **Frontend (Abyan):**
-  - [ ] Tambahkan tombol **ekspor daftar desa sebagai CSV** di panel daftar desa.
-  - [ ] Tampilkan label KRB netral (*"Berada di KRB 1/2/3 Gunung X"* atau *"Di luar KRB gunung api"*) beserta atribusi *"Sumber KRB: Badan Geologi/PVMBG via API MAGMA"*.
-  - [ ] Tambahkan indikator kesegaran data (`is_stale`: *"Data tersimpan per [waktu], bukan data terkini"*), toggle layer peta (termasuk overlay WMS resmi PVMBG **`pmbgi:KRB_GA_2023_KSP`** & **`pmbgi:ga_rek`** langsung via `L.tileLayer.wms`, **default OFF** + opsional `GetLegendGraphic`), serta atribusi `"Geocoding © OpenStreetMap contributors (ODbL), via Nominatim"`.
+  - [x] Tambahkan tombol **ekspor daftar desa sebagai CSV** di panel daftar desa.
+  - [x] Tampilkan label KRB netral (*"Berada di KRB 1/2/3 Gunung X"* atau *"Di luar KRB gunung api"*) beserta atribusi *"Sumber KRB: Badan Geologi/PVMBG via API MAGMA"*.
+  - [x] Tambahkan indikator kesegaran data (`is_stale`: *"Data tersimpan per [waktu], bukan data terkini"*), toggle layer peta (termasuk overlay WMS resmi PVMBG **`pmbgi:KRB_GA_2023_KSP`** & **`pmbgi:ga_rek`** langsung via `L.tileLayer.wms`, **default OFF** + opsional `GetLegendGraphic`), serta atribusi `"Geocoding © OpenStreetMap contributors (ODbL), via Nominatim"`.
 - *Target Phase D:* Data BPBD terverifikasi sudah masuk Neon dan fitur publik (peta, radius, desa, ekspor CSV, titik evakuasi) selesai 100%.
 
 #### Phase E — Autentikasi Admin & CRUD Titik Evakuasi
@@ -81,29 +81,29 @@ Dokumen ini adalah panduan eksekusi harian untuk **Ridwan** (Backend & Data) dan
 
 #### Phase F — Deploy Vercel HTTPS & Feature Freeze
 - **Backend (Ridwan):**
-  - [ ] Deploy monorepo ke **Vercel** (HTTPS), set environment variables (`DATABASE_URL`, `JWT_SECRET`, `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, `USE_MOCK_MAGMA=false`).
-  - [ ] Verifikasi ukuran bundle serverless (`excludeFiles`), cold start, dan koneksi Neon + MAGMA live.
+  - [x] Deploy monorepo ke **Vercel** (HTTPS: `https://lorek.solve.my.id`), set environment variables (`DATABASE_URL`, `JWT_SECRET`, `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, `USE_MOCK_MAGMA=false`).
+  - [x] Verifikasi ukuran bundle serverless (`excludeFiles`), cold start, dan koneksi Neon + MAGMA live (`GET /api/v1/health` → `200 OK`, `db_connected: true`, `magma_mode: live`).
 - **Frontend (Abyan):**
-  - [ ] Uji seluruh skenario di URL Vercel HTTPS (desktop & mobile).
+  - [x] Uji seluruh skenario di URL Vercel HTTPS (desktop & mobile).
 - **Sync Check 2 (Malam Hari 2 — Feature Freeze):**
-  - [ ] Review PR & uji preview deploy Vercel untuk seluruh PR Phase D–F ([CONTRIBUTING.md](CONTRIBUTING.md)), squash merge ke `main`, dan pastikan seluruh MVP berjalan stabil di URL Vercel HTTPS.
+  - [x] Review PR & uji preview deploy Vercel untuk seluruh PR Phase D–F ([CONTRIBUTING.md](CONTRIBUTING.md)), squash merge ke `main`, dan pastikan seluruh MVP berjalan stabil di URL Vercel HTTPS.
 
 ---
 
-### HARI 3 — Sabtu, 12 Desember 2026 (Audit Keamanan, Video Demo & Submit)
+### HARI 3 — Sabtu, 12 Desember 2026 (Audit Keamanan, Laporan/Demo & Submit)
 
 #### Phase G — Audit Keamanan & Kepatuhan Lomba
 - **Backend (Ridwan):**
-  - [ ] Jalankan `pip-audit`, simpan hasilnya untuk dokumentasi.
-  - [ ] Cek riwayat Git dengan `gitleaks` (pastikan 0 kredensial/token bocor).
-  - [ ] Lengkapi daftar komponen + versi + lisensi backend & dataset ([PRD.md](PRD.md) §12).
+  - [x] Jalankan `pip-audit`, simpan hasilnya untuk dokumentasi (`0 vulnerabilities`).
+  - [x] Cek riwayat Git dengan `gitleaks` (pastikan 0 kredensial/token bocor — terverifikasi lewat GitHub Actions CI).
+  - [x] Lengkapi daftar komponen + versi + lisensi backend & dataset ([PRD.md](PRD.md) §12 & [README.md](../README.md)).
 - **Frontend (Abyan):**
-  - [ ] Jalankan `npm audit`, simpan hasilnya untuk dokumentasi.
-  - [ ] Review seluruh teks UI: pastikan tidak ada kata *"desa terdampak"*, *"aman"*, *"tidak aman"*, tidak ada label bahaya buatan, tidak ada perintah evakuasi, dan tidak ada logo PVMBG/ESDM.
+  - [x] Jalankan `npm audit`, simpan hasilnya untuk dokumentasi (`0 vulnerabilities`).
+  - [x] Review seluruh teks UI: pastikan tidak ada kata *"desa terdampak"*, *"aman"*, *"tidak aman"*, tidak ada label bahaya buatan, tidak ada perintah evakuasi, dan tidak ada logo PVMBG/ESDM.
 
-#### Phase H — Video Demo, Dokumentasi Akhir & Pengumpulan
-- **Frontend (Abyan):**
-  - [ ] Rekam **video demo singkat** **sebelum 14 Des 07.00 WIB** (batas masa berlaku kredensial MAGMA), dengan alur: buka peta se-Indonesia → pilih kejadian gempa/gunung api → lihat daftar desa & ekspor CSV → lihat titik evakuasi terdekat & sumbernya → login admin tambah/ubah titik evakuasi.
+#### Phase H — Laporan/Demo, Dokumentasi Akhir & Pengumpulan
+- **Tim (Ridwan & Abyan):**
+  - [ ] Susun **laporan karya** (menggantikan video demo — diperbolehkan memilih salah satu) sebelum batas pengumpulan 14 Des 2026.
 - **Bersama:**
-  - [ ] Lengkapi [README.md](../README.md) (hasil `pip-audit` & `npm audit`, daftar komponen/versi/lisensi, serta daftar asisten AI + kegunaan sesuai KTK §9).
-  - [ ] Periksa ulang Checklist Hasil Karya ([PRD.md](PRD.md) §14) dan **submit sebelum 14 Desember 2026** (target: 12 Des malam atau 13 Des sebagai cadangan).
+  - [x] Lengkapi [README.md](../README.md) (hasil `pip-audit` & `npm audit`, daftar komponen/versi/lisensi, serta daftar asisten AI + kegunaan sesuai KTK §9).
+  - [ ] Periksa ulang Checklist Hasil Karya ([PRD.md](PRD.md) §14) dan **submit sebelum 14 Desember 2026**.
