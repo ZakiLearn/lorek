@@ -1,5 +1,6 @@
 """Isolated MAGMA Open API v2 adapter (mock + live with Neon token reuse)."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
 import logging
@@ -310,20 +311,30 @@ def fetch_all_events(db: Session) -> dict[str, list[dict[str, Any]]]:
     if settings.USE_MOCK_MAGMA:
         return _load_mock_bundle()
 
+    endpoints = {
+        "volcano_list": "/api/v2/volcano/list",
+        "status_date": "/api/v2/volcano/list/status-date",
+        "var": "/api/v2/volcano/var",
+        "ven": "/api/v2/volcano/ven",
+        "vona": "/api/v2/volcano/vona",
+        "eq": "/api/v2/earthquake-tsunami",
+        "gm": "/api/v2/ground-movement",
+    }
+
     with httpx.Client(timeout=HTTP_TIMEOUT) as client:
         token_state = {"token": _get_or_refresh_token(db, client)}
 
-        raw_volcano_list = _magma_get(db, client, "/api/v2/volcano/list", token_state)
-        raw_status_date = _magma_get(db, client, "/api/v2/volcano/list/status-date", token_state)
-        raw_var = _magma_get(db, client, "/api/v2/volcano/var", token_state)
-        raw_ven = _magma_get(db, client, "/api/v2/volcano/ven", token_state)
-        raw_vona = _magma_get(db, client, "/api/v2/volcano/vona", token_state)
-        raw_eq = _magma_get(db, client, "/api/v2/earthquake-tsunami", token_state)
-        raw_gm = _magma_get(db, client, "/api/v2/ground-movement", token_state)
+        # Fetch all 7 official MAGMA endpoints concurrently (~5x faster on cache miss).
+        with ThreadPoolExecutor(max_workers=len(endpoints)) as pool:
+            futures = {
+                key: pool.submit(_magma_get, db, client, path, token_state)
+                for key, path in endpoints.items()
+            }
+            raw = {key: fut.result() for key, fut in futures.items()}
 
     return {
-        "earthquakes": _map_earthquakes(raw_eq),
-        "volcanoes": _map_volcanoes(raw_volcano_list, raw_status_date, raw_var, raw_ven),
-        "ground_movements": _map_ground_movements(raw_gm),
-        "vonas": _map_vonas(raw_vona),
+        "earthquakes": _map_earthquakes(raw["eq"]),
+        "volcanoes": _map_volcanoes(raw["volcano_list"], raw["status_date"], raw["var"], raw["ven"]),
+        "ground_movements": _map_ground_movements(raw["gm"]),
+        "vonas": _map_vonas(raw["vona"]),
     }

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -12,10 +12,12 @@ router = APIRouter(prefix="/api/v1", tags=["evacuation-points"])
 
 @router.get("/evacuation-points", response_model=list[EvacuationPointOut])
 def list_evacuation_points(
+    response: Response,
     jenis: str | None = Query(default=None, pattern="^(gedung_pengungsian|titik_kumpul|lainnya)$"),
     q: str | None = Query(default=None, max_length=100),
     db: Session = Depends(get_db),
 ) -> list[EvacuationPointOut]:
+    response.headers["Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=120"
     stmt = select(EvacuationPoint).order_by(EvacuationPoint.nama.asc())
     if jenis:
         stmt = stmt.where(EvacuationPoint.jenis == jenis)
