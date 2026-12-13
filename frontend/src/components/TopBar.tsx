@@ -102,78 +102,84 @@ export function TopBar({
         )}
 
         <span
-          className="tabular-nums"
-          style={{ fontSize: '12px', color: 'var(--text-muted)' }}
+          className="tabular-nums topbar-updated"
+          style={{
+            fontSize: '12px',
+            color: 'var(--text-muted)',
+            whiteSpace: 'nowrap',
+          }}
         >
           Pembaruan: {formatWib(updatedAt)}
         </span>
 
-        <button
-          type="button"
-          className="topbar-refresh-btn"
-          onClick={onRefresh}
-          disabled={isLoading}
-          aria-label="Muat ulang data kejadian"
-          title="Muat Ulang"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '6px 10px',
-            minHeight: '32px',
-            fontSize: '12px',
-            fontWeight: 500,
-            background: 'var(--bg-surface)',
-            color: 'var(--text-primary)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: '6px',
-            cursor: isLoading ? 'wait' : 'pointer',
-          }}
-        >
-          <RefreshCw size={14} />
-          <span className="topbar-refresh-text">Muat Ulang</span>
-        </button>
+        <div className="topbar-btn-group" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          <button
+            type="button"
+            className="topbar-refresh-btn"
+            onClick={onRefresh}
+            disabled={isLoading}
+            aria-label="Muat ulang data kejadian"
+            title="Muat Ulang"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 10px',
+              minHeight: '32px',
+              fontSize: '12px',
+              fontWeight: 500,
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: '6px',
+              cursor: isLoading ? 'wait' : 'pointer',
+            }}
+          >
+            <RefreshCw size={14} />
+            <span className="topbar-refresh-text">Muat Ulang</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={
-            theme === 'light' ? 'Aktifkan mode gelap' : 'Aktifkan mode terang'
-          }
-          title={theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '32px',
-            height: '32px',
-            background: 'var(--bg-surface)',
-            color: 'var(--text-primary)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: '6px',
-            cursor: 'pointer',
-          }}
-        >
-          {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-        </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === 'light' ? 'Aktifkan mode gelap' : 'Aktifkan mode terang'
+            }
+            title={theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '32px',
+              height: '32px',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+          </button>
 
-        <Link
-          to={
-            typeof window !== 'undefined' &&
-            localStorage.getItem('lorek_admin_token')
-              ? '/admin'
-              : '/admin/login'
-          }
-          style={{
-            fontSize: '12px',
-            fontWeight: 500,
-            color: 'var(--accent-primary)',
-            textDecoration: 'none',
-            padding: '6px 8px',
-          }}
-        >
-          Admin
-        </Link>
+          <Link
+            to={
+              typeof window !== 'undefined' &&
+              localStorage.getItem('lorek_admin_token')
+                ? '/admin'
+                : '/admin/login'
+            }
+            style={{
+              fontSize: '12px',
+              fontWeight: 500,
+              color: 'var(--accent-primary)',
+              textDecoration: 'none',
+              padding: '6px 8px',
+            }}
+          >
+            Admin
+          </Link>
+        </div>
       </div>
     </header>
   );

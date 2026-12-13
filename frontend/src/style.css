@@ -791,6 +791,23 @@ button.result-item:hover {
     height: auto;
   }
 
+  .topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px !important;
+  }
+
+  .topbar-updated {
+    font-size: 11px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-btn-group {
+    gap: 6px !important;
+  }
+
   .main-workspace {
     display: flex;
     flex-direction: column;
