@@ -100,8 +100,8 @@ def _get_or_refresh_token(db: Session, client: httpx.Client, force_refresh: bool
         resp = client.post(
             login_url,
             params={
-                "app_id": settings.MAGMA_APP_ID,
-                "secret_key": settings.MAGMA_SECRET_KEY,
+                "app_id": settings.MAGMA_APP_ID.strip(),
+                "secret_key": settings.MAGMA_SECRET_KEY.strip(),
             },
         )
     except httpx.HTTPError as exc:
@@ -114,7 +114,10 @@ def _get_or_refresh_token(db: Session, client: httpx.Client, force_refresh: bool
     if resp.status_code != 200:
         raise MagmaAdapterError(f"Login MAGMA gagal dengan status HTTP {resp.status_code}.")
 
-    body = resp.json()
+    try:
+        body = resp.json()
+    except ValueError:
+        raise MagmaAdapterError("Respons login MAGMA bukan JSON valid (kemungkinan ditolak WAF).") from None
     token = body.get("token")
     if not token:
         raise MagmaAdapterError("Respons login MAGMA tidak memuat field token.")
@@ -153,7 +156,12 @@ def _magma_get(
             raise MagmaAdapterError(f"Rate limit MAGMA (429) pada {path}, Retry-After={retry_after}s.")
         if resp.status_code != 200:
             raise MagmaAdapterError(f"MAGMA {path} mengembalikan HTTP {resp.status_code}.")
-        return resp.json()
+        try:
+            return resp.json()
+        except ValueError:
+            raise MagmaAdapterError(
+                f"MAGMA {path} mengembalikan respons non-JSON (kemungkinan ditolak WAF)."
+            ) from None
 
     raise MagmaAdapterError(f"MAGMA {path} gagal autentikasi setelah refresh token.")
 

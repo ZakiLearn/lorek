@@ -207,3 +207,20 @@ def test_magma_live_mappers_match_api_magma_docs() -> None:
     assert len(vonas) == 1
     assert vonas[0]["volcano_code"] == "SMR"
 
+
+def test_magma_waf_html_response_triggers_adapter_error() -> None:
+    import httpx
+    import pytest
+
+    from api.adapters.magma_adapter import _magma_get
+
+    class _FakeWafClient:
+        def get(self, url, headers=None):
+            return httpx.Response(
+                200,
+                text="<html><head><title>Request Rejected</title></head><body>WAF</body></html>",
+            )
+
+    with pytest.raises(MagmaAdapterError, match="non-JSON"):
+        _magma_get(None, _FakeWafClient(), "/api/v2/volcano/list", {"token": "tok"})
+
