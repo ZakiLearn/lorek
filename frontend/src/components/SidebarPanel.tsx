@@ -21,6 +21,8 @@ interface SidebarPanelProps {
   isAnalysisLoading: boolean;
   selectedVillage: Village | null;
   onSelectVillage: (v: Village | null) => void;
+  selectedEvacPoint?: EvacuationPoint | null;
+  onSelectEvacPoint?: (ep: EvacuationPoint) => void;
 }
 
 const USER_RADII = [5, 10, 15, 20];
@@ -105,25 +107,29 @@ function getStatusBadgeStyle(status?: string) {
   const s = (status ?? '').toLowerCase();
   if (s.includes('awas') || s.includes('iv')) {
     return {
-      color: 'var(--text-primary)',
+      color: 'var(--status-awas-text)',
       background: 'var(--status-awas-bg)',
+      border: '1px solid var(--status-awas-border)',
     };
   }
   if (s.includes('siaga') || s.includes('iii')) {
     return {
-      color: 'var(--text-primary)',
+      color: 'var(--status-siaga-text)',
       background: 'var(--status-siaga-bg)',
+      border: '1px solid var(--status-siaga-border)',
     };
   }
   if (s.includes('waspada') || s.includes('ii')) {
     return {
-      color: 'var(--text-primary)',
+      color: 'var(--status-waspada-text)',
       background: 'var(--status-waspada-bg)',
+      border: '1px solid var(--status-waspada-border)',
     };
   }
   return {
-    color: 'var(--text-primary)',
+    color: 'var(--status-normal-text)',
     background: 'var(--status-normal-bg)',
+    border: '1px solid var(--status-normal-border)',
   };
 }
 
@@ -170,6 +176,8 @@ export function SidebarPanel({
   isAnalysisLoading,
   selectedVillage,
   onSelectVillage,
+  selectedEvacPoint,
+  onSelectEvacPoint,
 }: SidebarPanelProps) {
   const [activeTab, setActiveTab] = useState<'villages' | 'evac'>('villages');
   const [filterType, setFilterType] = useState<'all' | EventType>('all');
@@ -355,15 +363,29 @@ export function SidebarPanel({
         </div>
 
         <div className="panel-controls-stack">
-          <SearchInput
-            value={eventQuery}
-            onChange={setEventQuery}
-            placeholder="Cari gunung, wilayah, atau status..."
-            ariaLabel="Cari kejadian bencana"
-          />
+          <div className="panel-search-sort-row">
+            <SearchInput
+              value={eventQuery}
+              onChange={setEventQuery}
+              placeholder="Cari gunung, wilayah, atau status..."
+              ariaLabel="Cari kejadian bencana"
+            />
+            <select
+              aria-label="Urutkan kejadian"
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as 'newest' | 'highest' | 'lowest')
+              }
+              className="panel-sort-select"
+            >
+              <option value="newest">Terbaru</option>
+              <option value="highest">Tertinggi</option>
+              <option value="lowest">Terendah</option>
+            </select>
+          </div>
 
           <div
-            className="filter-chips-row"
+            className="filter-chips-grid"
             role="group"
             aria-label="Filter jenis kejadian"
           >
@@ -381,19 +403,6 @@ export function SidebarPanel({
                 </button>
               );
             })}
-            <select
-              aria-label="Urutkan kejadian"
-              value={sortBy}
-              onChange={(e) =>
-                setSortBy(e.target.value as 'newest' | 'highest' | 'lowest')
-              }
-              className="filter-chip"
-              style={{ marginLeft: 'auto', paddingRight: '6px' }}
-            >
-              <option value="newest">Terbaru</option>
-              <option value="highest">Tertinggi</option>
-              <option value="lowest">Terendah</option>
-            </select>
           </div>
         </div>
 
@@ -461,7 +470,7 @@ export function SidebarPanel({
 
         {vonas.length > 0 && (
           <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--text-secondary)' }}>
-            <strong>VONA Terbaru:</strong> {vonas[0].volcano_name} ({vonas[0].cu_code}) —{' '}
+            <strong>VONA Terbaru:</strong> {vonas[0].volcano_name} ({vonas[0].cu_code}) |{' '}
             {vonas[0].issued_utc}
           </div>
         )}
@@ -771,19 +780,59 @@ export function SidebarPanel({
                 </div>
               ) : (
                 <div className="result-list">
-                  {filteredEvacPoints.map((ep: EvacuationPoint) => (
-                    <div key={ep.id} className="result-item">
-                      <div style={{ fontWeight: 600, fontSize: '12px' }}>
-                        {ep.nama} ({ep.distance_km} km)
+                  {filteredEvacPoints.map((ep: EvacuationPoint) => {
+                    const isSelected = selectedEvacPoint?.id === ep.id;
+                    const osmUrl = `https://www.openstreetmap.org/?mlat=${ep.lintang}&mlon=${ep.bujur}#map=16/${ep.lintang}/${ep.bujur}`;
+                    return (
+                      <div
+                        key={ep.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => onSelectEvacPoint?.(ep)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onSelectEvacPoint?.(ep);
+                          }
+                        }}
+                        className={`result-item ${isSelected ? 'is-selected' : ''}`}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'flex-start',
+                            gap: '8px',
+                          }}
+                        >
+                          <span style={{ fontWeight: 600, fontSize: '12px' }}>
+                            {ep.nama} ({ep.distance_km} km)
+                          </span>
+                          <a
+                            href={osmUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                              fontSize: '11px',
+                              color: 'var(--accent-primary)',
+                              textDecoration: 'none',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            Buka di OSM &nearr;
+                          </a>
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                          {formatEvacJenis(ep.jenis)} &middot; {ep.krb_label}
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          Sumber: {ep.sumber}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                        {formatEvacJenis(ep.jenis)} &middot; {ep.krb_label}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        Sumber: {ep.sumber}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -9,11 +9,14 @@ import type {
 interface DisasterMapProps {
   events: DisasterEvent[];
   selectedEvent: DisasterEvent | null;
+  selectedVillage?: Village | null;
+  selectedEvacPoint?: EvacuationPoint | null;
   villages: Village[];
   evacuationPoints: EvacuationPoint[];
   radiusKm: number;
   onSelectEvent: (ev: DisasterEvent) => void;
   onSelectVillage?: (v: Village) => void;
+  onSelectEvacPoint?: (ep: EvacuationPoint) => void;
 }
 
 const PVMBG_WMS_URL =
@@ -48,14 +51,18 @@ function createVolcanoIcon(color: string, isSelected: boolean): L.DivIcon {
   });
 }
 
-function createEvacIcon(): L.DivIcon {
+function createEvacIcon(isSelected = false): L.DivIcon {
+  const ring = isSelected
+    ? '<circle cx="13" cy="13" r="12" fill="none" stroke="#1D4ED8" stroke-width="2.5"/>'
+    : '';
   return L.divIcon({
     className: '',
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
-    html: `<svg width="22" height="22" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">
-      <rect x="3" y="3" width="16" height="16" rx="4" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"/>
-      <path d="M11 7v8M7 11h8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+    html: `<svg width="26" height="26" viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg">
+      ${ring}
+      <rect x="5" y="5" width="16" height="16" rx="4" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"/>
+      <path d="M13 9v8M9 13h8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
     </svg>`,
   });
 }
@@ -63,11 +70,14 @@ function createEvacIcon(): L.DivIcon {
 export function DisasterMap({
   events,
   selectedEvent,
+  selectedVillage,
+  selectedEvacPoint,
   villages,
   evacuationPoints,
   radiusKm,
   onSelectEvent,
   onSelectVillage,
+  onSelectEvacPoint,
 }: DisasterMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -218,13 +228,14 @@ export function DisasterMap({
     }
 
     villages.forEach((v) => {
+      const isSelected = selectedVillage?.kode === v.kode;
       const marker = L.circleMarker([v.centroid_lat, v.centroid_lon], {
         pane: 'villagesPane',
-        radius: 5,
-        fillColor: '#1D4ED8',
+        radius: isSelected ? 8 : 5,
+        fillColor: isSelected ? '#F59E0B' : '#1D4ED8',
         color: '#FFFFFF',
-        weight: 1.5,
-        fillOpacity: 0.85,
+        weight: isSelected ? 2.5 : 1.5,
+        fillOpacity: 0.9,
       });
       marker.bindTooltip(
         `${v.nama}, ${v.kecamatan} (${v.distance_km ?? '-'} km)`,
@@ -234,20 +245,61 @@ export function DisasterMap({
         marker.on('click', () => onSelectVillage(v));
       }
       marker.addTo(groups.villages);
+      if (isSelected) {
+        marker.openTooltip();
+      }
     });
 
     evacuationPoints.forEach((ev) => {
+      const isSelected = selectedEvacPoint?.id === ev.id;
       const marker = L.marker([ev.lintang, ev.bujur], {
         pane: 'evacPane',
-        icon: createEvacIcon(),
+        icon: createEvacIcon(isSelected),
       });
       marker.bindTooltip(
-        `${ev.nama} (${ev.jenis}) — ${ev.distance_km ?? '-'} km`,
+        `${ev.nama} (${ev.jenis}) | ${ev.distance_km ?? '-'} km`,
         { direction: 'top' }
       );
+      if (onSelectEvacPoint) {
+        marker.on('click', () => onSelectEvacPoint(ev));
+      }
       marker.addTo(groups.evac);
+      if (isSelected) {
+        marker.openTooltip();
+      }
     });
-  }, [selectedEvent, villages, evacuationPoints, radiusKm, onSelectVillage]);
+  }, [
+    selectedEvent,
+    selectedVillage,
+    selectedEvacPoint,
+    villages,
+    evacuationPoints,
+    radiusKm,
+    onSelectVillage,
+    onSelectEvacPoint,
+  ]);
+
+  // Auto-focus map when user clicks a village card
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedVillage) return;
+    map.flyTo(
+      [selectedVillage.centroid_lat, selectedVillage.centroid_lon],
+      Math.max(map.getZoom(), 13),
+      { animate: true, duration: 0.6 }
+    );
+  }, [selectedVillage]);
+
+  // Auto-focus map when user clicks an evacuation point card
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedEvacPoint) return;
+    map.flyTo(
+      [selectedEvacPoint.lintang, selectedEvacPoint.bujur],
+      Math.max(map.getZoom(), 14),
+      { animate: true, duration: 0.6 }
+    );
+  }, [selectedEvacPoint]);
 
   // Toggle PVMBG WMS Layers (default OFF)
   useEffect(() => {
