@@ -85,6 +85,7 @@ export interface DisasterEvent {
   wilayah_teks?: string | null;
   berpotensi_tsunami?: boolean;
   // Volcano
+  ga_status?: number;
   status_resmi?: string;
   rekomendasi_resmi?: string | null;
   tanggal_laporan?: string | null;

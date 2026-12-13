@@ -123,7 +123,12 @@ export function TopBar({
         </button>
 
         <Link
-          to="/admin/login"
+          to={
+            typeof window !== 'undefined' &&
+            localStorage.getItem('lorek_admin_token')
+              ? '/admin'
+              : '/admin/login'
+          }
           style={{
             fontSize: '12px',
             fontWeight: 500,

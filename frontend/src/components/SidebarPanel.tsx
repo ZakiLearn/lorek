@@ -173,6 +173,7 @@ export function SidebarPanel({
 }: SidebarPanelProps) {
   const [activeTab, setActiveTab] = useState<'villages' | 'evac'>('villages');
   const [filterType, setFilterType] = useState<'all' | EventType>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'highest' | 'lowest'>('newest');
   const [eventQuery, setEventQuery] = useState('');
   const [coverageOnly, setCoverageOnly] = useState(false);
 
@@ -211,25 +212,51 @@ export function SidebarPanel({
 
   const filteredEvents = useMemo(() => {
     const q = eventQuery.trim().toLowerCase();
-    return scopedEvents.filter((ev) => {
-      if (filterType !== 'all' && ev.type !== filterType) return false;
-      if (!q) return true;
-      const haystack = [
-        ev.title,
-        ev.wilayah_teks,
-        ev.status_resmi,
-        ev.provinsi,
-        ev.kabupaten_kota,
-        ev.occurred_at,
-        ev.berpotensi_tsunami ? 'tsunami' : '',
-        ev.in_coverage_area ? 'jateng diy' : 'luar jateng diy',
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [scopedEvents, filterType, eventQuery]);
+    const severity = (ev: DisasterEvent): number => {
+      if (ev.type === 'earthquake') return ev.magnitudo ?? -1;
+      if (ev.type === 'volcano') return ev.ga_status ?? -1;
+      return -1;
+    };
+    return scopedEvents
+      .filter((ev) => {
+        if (filterType !== 'all' && ev.type !== filterType) return false;
+        if (!q) return true;
+        const haystack = [
+          ev.title,
+          ev.wilayah_teks,
+          ev.status_resmi,
+          ev.provinsi,
+          ev.kabupaten_kota,
+          ev.occurred_at,
+          ev.berpotensi_tsunami ? 'tsunami' : '',
+          ev.in_coverage_area ? 'jateng diy' : 'luar jateng diy',
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .slice()
+      .sort((a, b) => {
+        if (sortBy === 'highest') {
+          const diff = severity(b) - severity(a);
+          return diff !== 0
+            ? diff
+            : (b.occurred_at || '').localeCompare(a.occurred_at || '');
+        }
+        if (sortBy === 'lowest') {
+          const sa = severity(a);
+          const sb = severity(b);
+          if (sa < 0 && sb >= 0) return 1;
+          if (sb < 0 && sa >= 0) return -1;
+          const diff = sa - sb;
+          return diff !== 0
+            ? diff
+            : (b.occurred_at || '').localeCompare(a.occurred_at || '');
+        }
+        return (b.occurred_at || '').localeCompare(a.occurred_at || '');
+      });
+  }, [scopedEvents, filterType, eventQuery, sortBy]);
 
   const hasActiveEventFilter =
     filterType !== 'all' || coverageOnly || eventQuery.trim() !== '';
@@ -354,6 +381,19 @@ export function SidebarPanel({
                 </button>
               );
             })}
+            <select
+              aria-label="Urutkan kejadian"
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as 'newest' | 'highest' | 'lowest')
+              }
+              className="filter-chip"
+              style={{ marginLeft: 'auto', paddingRight: '6px' }}
+            >
+              <option value="newest">Terbaru</option>
+              <option value="highest">Tertinggi</option>
+              <option value="lowest">Terendah</option>
+            </select>
           </div>
         </div>
 

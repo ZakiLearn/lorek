@@ -39,6 +39,7 @@ function DashboardPage() {
       bujur: v.bujur,
       occurred_at: v.diperbarui_pada || v.tanggal_laporan || '-',
       in_coverage_area: v.in_coverage_area,
+      ga_status: v.ga_status,
       status_resmi: v.status_resmi,
       rekomendasi_resmi: v.rekomendasi_resmi,
       tanggal_laporan: v.tanggal_laporan,

@@ -8,13 +8,35 @@ import type {
 } from '../types/lorek';
 
 const CACHE_TTL_MS = 60_000; // 60 detik (patuh KTK: wajib cache & tanpa polling < 3 detik)
+const EVENTS_STORAGE_KEY = 'lorek_events_cache_v1';
 
 interface CacheEntry<T> {
   data: T;
   fetchedAt: number;
 }
 
-let eventsCache: CacheEntry<EventsResponse> | null = null;
+function readSessionCache<T>(key: string): CacheEntry<T> | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CacheEntry<T>;
+    return isFresh(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCache<T>(key: string, entry: CacheEntry<T>): void {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(entry));
+  } catch {
+    // Ignore storage quota/privacy mode errors
+  }
+}
+
+let eventsCache: CacheEntry<EventsResponse> | null = readSessionCache<EventsResponse>(
+  EVENTS_STORAGE_KEY
+);
 let evacPointsCache: CacheEntry<AdminEvacuationPoint[]> | null = null;
 const nearbyCache = new Map<string, CacheEntry<NearbyAnalysisResponse>>();
 
@@ -38,6 +60,7 @@ export const apiClient = {
     }
     const data = await fetchJson<EventsResponse>('/api/v1/events', { signal });
     eventsCache = { data, fetchedAt: Date.now() };
+    writeSessionCache(EVENTS_STORAGE_KEY, eventsCache);
     return data;
   },
 
