@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  ArrowUpRight,
   ChevronRight,
   ChevronsUpDown,
   LogOut,
@@ -31,10 +32,26 @@ const adminShellStyles = `
     --bg-logo: #18181b;
     --bg-danger-hover: #fef2f2;
 
+    --bg-input: #ffffff;
+    --border-input: #d4d4d8;
+    --bg-btn-secondary: #ffffff;
+    --border-btn-secondary: #d4d4d8;
+    --bg-pill: #f4f4f5;
+    --text-pill: #3f3f46;
+    --bg-krb: #fef3c7;
+    --text-krb: #92400e;
+    --bg-danger-subtle: #fef2f2;
+    --border-danger-subtle: #fecaca;
+    --text-danger-subtle: #991b1b;
+    --bg-success-subtle: #ecfdf5;
+    --border-success-subtle: #a7f3d0;
+    --text-success-subtle: #065f46;
+
     --text-primary: #18181b;
     --text-secondary: #52525b;
     --text-muted: #71717a;
     --text-danger: #dc2626;
+    color-scheme: light;
 
     --border-color: #e4e4e7;
     --border-active: rgba(212, 212, 216, 0.85);
@@ -58,20 +75,49 @@ const adminShellStyles = `
     --bg-surface: rgba(9, 9, 11, 0.55);
     --bg-hover: rgba(39, 39, 42, 0.65);
     --bg-active: #27272a;
-    --bg-dropdown: #09090b;
+    --bg-dropdown: #1f1f23;
     --bg-header: rgba(24, 24, 27, 0.9);
     --bg-logo: #f4f4f5;
     --bg-danger-hover: rgba(127, 29, 29, 0.35);
 
+    --bg-input: #27272a;
+    --border-input: #3f3f46;
+    --bg-btn-secondary: #27272a;
+    --border-btn-secondary: #3f3f46;
+    --bg-pill: #27272a;
+    --text-pill: #e4e4e7;
+    --bg-krb: rgba(217, 119, 6, 0.22);
+    --text-krb: #fcd34d;
+    --bg-danger-subtle: rgba(220, 38, 38, 0.16);
+    --border-danger-subtle: rgba(248, 113, 113, 0.35);
+    --text-danger-subtle: #fca5a5;
+    --bg-success-subtle: rgba(16, 185, 129, 0.16);
+    --border-success-subtle: rgba(52, 211, 153, 0.35);
+    --text-success-subtle: #6ee7b7;
+
     --text-primary: #f4f4f5;
     --text-secondary: #a1a1aa;
-    --text-muted: #71717a;
+    --text-muted: #a1a1aa;
     --text-danger: #f87171;
+    color-scheme: dark;
 
     --border-color: #27272a;
     --border-active: #3f3f46;
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
+  }
+
+  .admin-app-shell input:not([type="checkbox"]):not([type="radio"]),
+  .admin-app-shell select,
+  .admin-app-shell textarea {
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border-color: var(--border-input);
+  }
+
+  .admin-app-shell input::placeholder,
+  .admin-app-shell textarea::placeholder {
+    color: var(--text-muted);
   }
 
   .admin-desktop-sidebar {
@@ -396,7 +442,20 @@ const adminShellStyles = `
   }
 
   @media (min-width: 768px) {
-    .admin-desktop-sidebar {
+    .admin-app-shell input:not([type="checkbox"]):not([type="radio"]),
+  .admin-app-shell select,
+  .admin-app-shell textarea {
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border-color: var(--border-input);
+  }
+
+  .admin-app-shell input::placeholder,
+  .admin-app-shell textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  .admin-desktop-sidebar {
       display: block;
     }
 
@@ -494,6 +553,11 @@ export function AdminShell({ onLogout, children }: AdminShellProps) {
               >
                 <Map size={16} />
                 <span>Peta Utama</span>
+                <ArrowUpRight
+                  size={14}
+                  style={{ marginLeft: 'auto', opacity: 0.65 }}
+                  aria-hidden="true"
+                />
               </button>
             </li>
           </ul>

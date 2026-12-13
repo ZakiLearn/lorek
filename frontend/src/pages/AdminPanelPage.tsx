@@ -340,6 +340,12 @@ export function AdminPanelPage() {
     try {
       await apiClient.deleteEvacuationPoint(token, target.id);
       setPoints((prev) => prev.filter((item) => item.id !== target.id));
+      setSelectedIds((prev) => {
+        if (!prev.has(target.id)) return prev;
+        const next = new Set(prev);
+        next.delete(target.id);
+        return next;
+      });
       setDetailPoint((prev) => (prev?.id === target.id ? null : prev));
       setDeleteTarget(null);
       setNotice(`Titik "${target.nama}" berhasil dihapus.`);
@@ -449,6 +455,8 @@ export function AdminPanelPage() {
               style={{
                 fontSize: '18px',
                 fontWeight: 600,
+                lineHeight: 1.4,
+                letterSpacing: 'normal',
                 margin: 0,
                 color: 'var(--text-primary, #111827)',
               }}
@@ -525,9 +533,9 @@ export function AdminPanelPage() {
               padding: '10px 12px',
               marginBottom: '16px',
               borderRadius: '6px',
-              backgroundColor: '#fef2f2',
-              border: '1px solid #fecaca',
-              color: '#991b1b',
+              backgroundColor: 'var(--bg-danger-subtle, #fef2f2)',
+              border: '1px solid var(--border-danger-subtle, #fecaca)',
+              color: 'var(--text-danger-subtle, #991b1b)',
               fontSize: '13px',
             }}
           >
@@ -542,9 +550,9 @@ export function AdminPanelPage() {
               padding: '10px 12px',
               marginBottom: '16px',
               borderRadius: '6px',
-              backgroundColor: '#ecfdf5',
-              border: '1px solid #a7f3d0',
-              color: '#065f46',
+              backgroundColor: 'var(--bg-success-subtle, #ecfdf5)',
+              border: '1px solid var(--border-success-subtle, #a7f3d0)',
+              color: 'var(--text-success-subtle, #065f46)',
               fontSize: '13px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -558,7 +566,7 @@ export function AdminPanelPage() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#065f46',
+                color: 'var(--text-success-subtle, #065f46)',
                 cursor: 'pointer',
                 fontSize: '14px',
                 fontWeight: 600,
@@ -593,7 +601,7 @@ export function AdminPanelPage() {
                 <thead>
                   <tr
                     style={{
-                      borderBottom: '1px solid #e5e7eb',
+                      borderBottom: '1px solid var(--border-color, #e5e7eb)',
                       textAlign: 'left',
                     }}
                   >
@@ -695,7 +703,7 @@ export function AdminPanelPage() {
                           <div
                             style={{
                               fontSize: '12px',
-                              color: '#6b7280',
+                              color: 'var(--text-muted, #6b7280)',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -711,8 +719,8 @@ export function AdminPanelPage() {
                             display: 'inline-block',
                             padding: '2px 8px',
                             borderRadius: '999px',
-                            backgroundColor: '#f3f4f6',
-                            color: '#374151',
+                            backgroundColor: 'var(--bg-pill, #f3f4f6)',
+                            color: 'var(--text-pill, #374151)',
                             fontSize: '12px',
                           }}
                         >
@@ -726,15 +734,15 @@ export function AdminPanelPage() {
                               display: 'inline-block',
                               padding: '2px 8px',
                               borderRadius: '999px',
-                              backgroundColor: '#fef3c7',
-                              color: '#92400e',
+                              backgroundColor: 'var(--bg-krb, #fef3c7)',
+                              color: 'var(--text-krb, #92400e)',
                               fontSize: '12px',
                             }}
                           >
                             {pt.krb_label}
                           </span>
                         ) : (
-                          <span style={{ color: '#9ca3af' }}>-</span>
+                          <span style={{ color: 'var(--text-muted, #9ca3af)' }}>-</span>
                         )}
                       </td>
                       <td
@@ -795,7 +803,7 @@ export function AdminPanelPage() {
                   style={{
                     padding: '4px 8px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--border-input, #d1d5db)',
                     fontSize: '13px',
                   }}
                 >
@@ -814,8 +822,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '5px 10px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-btn-secondary, #d1d5db)',
+                    backgroundColor: 'var(--bg-btn-secondary, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
                     opacity: currentPage <= 1 ? 0.5 : 1,
                   }}
@@ -832,8 +841,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '5px 10px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-btn-secondary, #d1d5db)',
+                    backgroundColor: 'var(--bg-btn-secondary, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
                     opacity: currentPage >= totalPages ? 0.5 : 1,
                   }}
@@ -952,6 +962,8 @@ export function AdminPanelPage() {
                 style={{
                   fontSize: '16px',
                   fontWeight: 600,
+                  lineHeight: 1.4,
+                  letterSpacing: 'normal',
                   margin: '0 0 8px',
                   color: 'var(--text-primary, #111827)',
                 }}
@@ -978,8 +990,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '8px 14px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-btn-secondary, #d1d5db)',
+                    backgroundColor: 'var(--bg-btn-secondary, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     fontSize: '13px',
                     cursor: 'pointer',
                   }}
@@ -1055,7 +1068,9 @@ export function AdminPanelPage() {
                     style={{
                       fontSize: '16px',
                       fontWeight: 600,
-                      margin: '0 0 6px',
+                      lineHeight: 1.4,
+                      letterSpacing: 'normal',
+                      margin: '0 0 8px',
                       color: 'var(--text-primary, #111827)',
                     }}
                   >
@@ -1066,8 +1081,8 @@ export function AdminPanelPage() {
                       display: 'inline-block',
                       padding: '2px 8px',
                       borderRadius: '999px',
-                      backgroundColor: '#f3f4f6',
-                      color: '#374151',
+                      backgroundColor: 'var(--bg-pill, #f3f4f6)',
+                      color: 'var(--text-pill, #374151)',
                       fontSize: '12px',
                     }}
                   >
@@ -1083,7 +1098,7 @@ export function AdminPanelPage() {
                     border: 'none',
                     fontSize: '20px',
                     cursor: 'pointer',
-                    color: '#6b7280',
+                    color: 'var(--text-muted, #6b7280)',
                     lineHeight: 1,
                   }}
                 >
@@ -1103,7 +1118,7 @@ export function AdminPanelPage() {
                 }}
               >
                 <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                  <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                     Alamat
                   </div>
                   <div>{detailPoint.alamat || '-'}</div>
@@ -1111,13 +1126,13 @@ export function AdminPanelPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                       Zona KRB
                     </div>
                     <div>{detailPoint.krb_label || '-'}</div>
                   </div>
                   <div>
-                    <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                    <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                       Kapasitas
                     </div>
                     <div>
@@ -1129,30 +1144,30 @@ export function AdminPanelPage() {
                 </div>
 
                 <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                  <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                     Koordinat
                   </div>
                   <div style={{ fontFamily: 'monospace', fontSize: '12px' }}>
                     {detailPoint.lintang}, {detailPoint.bujur}
                     {detailPoint.lokasi_perkiraan && (
-                      <span style={{ color: '#b45309', fontFamily: 'inherit', marginLeft: '6px' }}>
+                      <span style={{ color: 'var(--text-krb, #b45309)', fontFamily: 'inherit', marginLeft: '6px' }}>
                         (Lokasi perkiraan)
                       </span>
                     )}
                   </div>
                 </div>
 
-                <hr style={{ border: 'none', borderTop: '1px solid #f3f4f6', margin: '4px 0' }} />
+                <hr style={{ border: 'none', borderTop: '1px solid var(--border-color, #f3f4f6)', margin: '4px 0' }} />
 
                 <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                  <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                     Sumber
                   </div>
                   <div>{detailPoint.sumber}</div>
                 </div>
 
                 <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                  <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                     URL Sumber
                   </div>
                   {detailPoint.sumber_url ? (
@@ -1170,21 +1185,21 @@ export function AdminPanelPage() {
                 </div>
 
                 <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                  <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                     Lisensi
                   </div>
                   <div>{detailPoint.lisensi || '-'}</div>
                 </div>
 
                 <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                  <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                     Kode Desa
                   </div>
                   <div>{detailPoint.desa_kode || '-'}</div>
                 </div>
 
                 <div>
-                  <div style={{ color: '#6b7280', fontSize: '12px', marginBottom: '2px' }}>
+                  <div style={{ color: 'var(--text-muted, #6b7280)', fontSize: '12px', marginBottom: '2px' }}>
                     Terakhir Diperbarui
                   </div>
                   <div>
@@ -1198,7 +1213,7 @@ export function AdminPanelPage() {
               <div
                 style={{
                   padding: '14px 20px',
-                  borderTop: '1px solid #e5e7eb',
+                  borderTop: '1px solid var(--border-color, #e5e7eb)',
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: '8px',
@@ -1210,8 +1225,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '8px 14px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-btn-secondary, #d1d5db)',
+                    backgroundColor: 'var(--bg-btn-secondary, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     fontSize: '13px',
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -1263,6 +1279,8 @@ export function AdminPanelPage() {
                   style={{
                     fontSize: '16px',
                     fontWeight: 600,
+                    lineHeight: 1.4,
+                    letterSpacing: 'normal',
                     margin: 0,
                     color: 'var(--text-primary, #111827)',
                   }}
@@ -1405,8 +1423,9 @@ export function AdminPanelPage() {
                     style={{
                       padding: '8px 14px',
                       borderRadius: '6px',
-                      border: '1px solid #d1d5db',
-                      backgroundColor: '#ffffff',
+                      border: '1px solid var(--border-btn-secondary, #d1d5db)',
+                      backgroundColor: 'var(--bg-btn-secondary, #ffffff)',
+                      color: 'var(--text-primary, #111827)',
                       fontSize: '13px',
                       cursor: 'pointer',
                     }}
@@ -1458,6 +1477,8 @@ export function AdminPanelPage() {
                 style={{
                   fontSize: '16px',
                   fontWeight: 600,
+                  lineHeight: 1.4,
+                  letterSpacing: 'normal',
                   margin: '0 0 8px',
                   color: 'var(--text-primary, #111827)',
                 }}
@@ -1484,8 +1505,9 @@ export function AdminPanelPage() {
                   style={{
                     padding: '8px 14px',
                     borderRadius: '6px',
-                    border: '1px solid #d1d5db',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-btn-secondary, #d1d5db)',
+                    backgroundColor: 'var(--bg-btn-secondary, #ffffff)',
+                    color: 'var(--text-primary, #111827)',
                     fontSize: '13px',
                     cursor: 'pointer',
                   }}
