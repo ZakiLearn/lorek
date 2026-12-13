@@ -9,6 +9,7 @@ import type {
 interface DisasterMapProps {
   events: DisasterEvent[];
   selectedEvent: DisasterEvent | null;
+  selectedVillage?: Village | null;
   selectedEvacPoint?: EvacuationPoint | null;
   villages: Village[];
   evacuationPoints: EvacuationPoint[];
@@ -69,6 +70,7 @@ function createEvacIcon(isSelected = false): L.DivIcon {
 export function DisasterMap({
   events,
   selectedEvent,
+  selectedVillage,
   selectedEvacPoint,
   villages,
   evacuationPoints,
@@ -226,13 +228,14 @@ export function DisasterMap({
     }
 
     villages.forEach((v) => {
+      const isSelected = selectedVillage?.kode === v.kode;
       const marker = L.circleMarker([v.centroid_lat, v.centroid_lon], {
         pane: 'villagesPane',
-        radius: 5,
-        fillColor: '#1D4ED8',
+        radius: isSelected ? 8 : 5,
+        fillColor: isSelected ? '#F59E0B' : '#1D4ED8',
         color: '#FFFFFF',
-        weight: 1.5,
-        fillOpacity: 0.85,
+        weight: isSelected ? 2.5 : 1.5,
+        fillOpacity: 0.9,
       });
       marker.bindTooltip(
         `${v.nama}, ${v.kecamatan} (${v.distance_km ?? '-'} km)`,
@@ -242,6 +245,9 @@ export function DisasterMap({
         marker.on('click', () => onSelectVillage(v));
       }
       marker.addTo(groups.villages);
+      if (isSelected) {
+        marker.openTooltip();
+      }
     });
 
     evacuationPoints.forEach((ev) => {
@@ -264,6 +270,7 @@ export function DisasterMap({
     });
   }, [
     selectedEvent,
+    selectedVillage,
     selectedEvacPoint,
     villages,
     evacuationPoints,
@@ -271,6 +278,17 @@ export function DisasterMap({
     onSelectVillage,
     onSelectEvacPoint,
   ]);
+
+  // Auto-focus map when user clicks a village card
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedVillage) return;
+    map.flyTo(
+      [selectedVillage.centroid_lat, selectedVillage.centroid_lon],
+      Math.max(map.getZoom(), 13),
+      { animate: true, duration: 0.6 }
+    );
+  }, [selectedVillage]);
 
   // Auto-focus map when user clicks an evacuation point card
   useEffect(() => {

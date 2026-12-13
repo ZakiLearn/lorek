@@ -76,25 +76,43 @@ function DashboardPage() {
     setRadiusKm(10);
   };
 
-  const analysisParams = useMemo(() => {
+  const eventAnalysisParams = useMemo(() => {
     if (!selectedEvent) return null;
-    const centerLat = selectedVillage
-      ? selectedVillage.centroid_lat
-      : selectedEvent.lintang;
-    const centerLon = selectedVillage
-      ? selectedVillage.centroid_lon
-      : selectedEvent.bujur;
-    if (centerLat == null || centerLon == null) return null;
+    if (selectedEvent.lintang == null || selectedEvent.bujur == null) return null;
     return {
-      lat: centerLat,
-      lon: centerLon,
+      lat: selectedEvent.lintang,
+      lon: selectedEvent.bujur,
+      radius_km: radiusKm,
+      in_coverage_area: selectedEvent.in_coverage_area,
+    };
+  }, [selectedEvent, radiusKm]);
+
+  const villageEvacParams = useMemo(() => {
+    if (!selectedEvent || !selectedVillage) return null;
+    return {
+      lat: selectedVillage.centroid_lat,
+      lon: selectedVillage.centroid_lon,
       radius_km: radiusKm,
       in_coverage_area: selectedEvent.in_coverage_area,
     };
   }, [selectedEvent, selectedVillage, radiusKm]);
 
-  const { data: analysis, isLoading: analysisLoading } =
-    useNearbyAnalysis(analysisParams);
+  const { data: eventAnalysis, isLoading: eventAnalysisLoading } =
+    useNearbyAnalysis(eventAnalysisParams);
+  const { data: villageAnalysis, isLoading: villageAnalysisLoading } =
+    useNearbyAnalysis(villageEvacParams);
+
+  // Keep village list locked to the selected event; only re-rank evacuation points when a village is clicked.
+  const analysis = useMemo(() => {
+    if (!eventAnalysis) return null;
+    if (!selectedVillage || !villageAnalysis) return eventAnalysis;
+    return {
+      ...eventAnalysis,
+      evacuation_points: villageAnalysis.evacuation_points,
+    };
+  }, [eventAnalysis, selectedVillage, villageAnalysis]);
+
+  const analysisLoading = eventAnalysisLoading || villageAnalysisLoading;
 
   return (
     <div className="app-shell">
@@ -109,6 +127,7 @@ function DashboardPage() {
         <DisasterMap
           events={normalizedEvents}
           selectedEvent={selectedEvent}
+          selectedVillage={selectedVillage}
           selectedEvacPoint={selectedEvacPoint}
           villages={analysis?.villages ?? []}
           evacuationPoints={analysis?.evacuation_points ?? []}
