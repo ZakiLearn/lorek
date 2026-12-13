@@ -12,7 +12,7 @@ Dokumen ini adalah acuan teknis (*System Spine*) untuk **LOREK (Lokasi & Rekomen
 | **Database** | **Neon PostgreSQL** (hanya database, standar PostgreSQL) | Cold start cepat dengan connection pooling bawaan; tidak memakai auth/storage Neon; portabel (SQLAlchemy standar tanpa fitur proprietary). |
 | **Spasial / Radius** | **Centroid Haversine** di Python (`math`) | Nol dependensi `Shapely` di bundle serverless `/api`; target respons `< 1 detik` untuk ribuan desa Jateng + DIY. Layer peta desa di frontend memakai GeoJSON statis ringan atau marker centroid. |
 | **Adapter MAGMA** | Modul terisolasi `magma_adapter.py` (`https://vsi.esdm.go.id/data`) | Memetakan respons `/api/v2/*` (`volcano/list`, `status-date`, `var`, `ven`, `vona`, `earthquake-tsunami`, `ground-movement`) ke model internal; mendukung `USE_MOCK_MAGMA=true` untuk dev offline. |
-| **State Serverless** | Cache & token MAGMA disimpan di **Neon PostgreSQL** | Function Vercel bersifat *stateless*. Menyimpan `magma_token` (berlaku hingga `expired_at`, login ulang maks 1x/jam per KTK §3.2) dan `magma_cache` (TTL 1–2 menit, tanpa cron) di DB mencegah panggilan API berulang; data KRB statis disimpan langsung di `villages` & `evacuation_points`. |
+| **State Serverless** | Cache & token MAGMA disimpan di **Neon PostgreSQL** | Function Vercel bersifat *stateless*. Menyimpan `magma_token` (berlaku hingga `expired_at`, login ulang maks 1x/jam per KTK Bagian 3.2) dan `magma_cache` (TTL 1–2 menit, tanpa cron) di DB mencegah panggilan API berulang; data KRB statis disimpan langsung di `villages` & `evacuation_points`. |
 | **Auth Admin** | `fastapi-users` (JWT bearer + email/password) | Open source (MIT), hashing kata sandi bawaan, validasi sesi standar untuk CRUD titik evakuasi. |
 
 ---
@@ -36,11 +36,11 @@ lorek/
 │   ├── models/                 # Model SQLAlchemy & skema Pydantic
 │   ├── services/               # Haversine, cache manager, token manager, admin CRUD
 │   └── routers/                # Endpoint /api/v1/*
-├── data/                       # Hasil preprocessing (di-commit sesuai KTK §10.2)
+├── data/                       # Hasil preprocessing (di-commit sesuai KTK Bagian 10.2)
 │   ├── desa_jateng_diy.geojson # Centroid & atribut desa Jateng + DIY (OSM ODbL)
 │   ├── titik_evakuasi_osm.csv
 │   ├── titik_evakuasi_magelang.csv
-│   └── titik_evakuasi_bpbd.csv # Ekstrak fakta dokumen resmi BPBD (§9.1.3a)
+│   └── titik_evakuasi_bpbd.csv # Ekstrak fakta dokumen resmi BPBD (Bagian 9.1.3a)
 ├── scripts/                    # Skrip sekali jalan (tidak masuk runtime Vercel)
 │   ├── preprocess_osm.py       # pyosmium: filter Geofabrik java-latest.osm.pbf
 │   ├── geocode_bpbd.py         # Nominatim OSM (1 req/s, cache lokal, lokasi_perkiraan=true)
@@ -190,7 +190,7 @@ Mengembalikan daftar kejadian gempa bumi, gunung api (status, VAR, VEN, VONA), d
 ```
 > **Aturan `in_coverage_area`:** Bernilai `true` jika berada di wilayah Jateng + DIY. Jika `false`, frontend tetap menampilkan pin di peta tetapi menampilkan catatan: *"Data desa belum tersedia untuk wilayah ini"*.
 > **Aturan `ground_movements`:** Item dengan `lintang`/`bujur` `null` **hanya** ditampilkan di daftar kejadian, tidak diberi pin di peta.
-> **Aturan `is_stale`:** Jika panggilan ke MAGMA gagal saat cache kedaluwarsa, backend mengembalikan data cache terakhir dengan `"is_stale": true` agar frontend menampilkan label *"Data tersimpan per [waktu], bukan data terkini"* (KTK §8.4).
+> **Aturan `is_stale`:** Jika panggilan ke MAGMA gagal saat cache kedaluwarsa, backend mengembalikan data cache terakhir dengan `"is_stale": true` agar frontend menampilkan label *"Data tersimpan per [waktu], bukan data terkini"* (KTK Bagian 8.4).
 
 ### 4.3 `GET /api/v1/analysis/nearby`
 Menghitung daftar desa di sekitar koordinat kejadian + titik evakuasi terdekat beserta status KRB netral (`krb_level`, `krb_gunung`) dari tabel `villages` dan `evacuation_points`.
@@ -283,7 +283,7 @@ Mengembalikan seluruh titik evakuasi Jateng + DIY (untuk layer peta Leaflet & ta
 
 ---
 
-## 6. Guardrail Keamanan & Kepatuhan Lomba (KTK §7, §8, §10)
+## 6. Guardrail Keamanan & Kepatuhan Lomba (KTK Bagian 7, Bagian 8, Bagian 10)
 
 1. **Kredensial:** `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, `DATABASE_URL`, dan `JWT_SECRET` hanya di environment variable server, dan URL login MAGMA tidak boleh masuk log. Wajib cek `gitleaks` / secret scan sebelum commit.
 2. **Polling & Rate Limit:** Frontend dilarang polling `< 3 detik` (default `≥ 60 detik` atau muat ulang manual). Backend memakai cache PostgreSQL TTL 1–2 menit (batas `/api/v2`: 60/menit & 5.000/hari) dan tidak memakai cron.

@@ -34,4 +34,4 @@ Tanggal riset: 9 Desember 2026 (WIB). Semua temuan berasal dari dokumen/halaman 
 
 - Ekstrak Geofabrik Jawa (8 Des 2026), dihitung dengan pyosmium + shapely terhadap batas provinsi OSM (`admin_level=4`).
 - **DIY:** 21 `emergency=assembly_point`; 20 di antaranya berada di satu kawasan kecil di sekitar -7,687 / 110,412 (Kota Yogyakarta, nama "Assembly Point"/"Hydrant", kemungkinan satu kompleks kampus/gedung), 1 tanpa nama di -7,775 / 110,455. Tidak ada yang berada di sekitar Merapi (lereng selatan Sleman).
-- **Jawa Tengah:** 27 `emergency=assembly_point` (lihat PRD §9.1.3).
+- **Jawa Tengah:** 27 `emergency=assembly_point` (lihat PRD Bagian 9.1.3).
